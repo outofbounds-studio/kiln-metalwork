@@ -126,3 +126,172 @@ html body .vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] .vime
     transition: none;
   }
 }
+
+/* ------------------------- Button 070 by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/button-pack/button-070
+   Orange and pale fills, size, and type live on Designer classes.
+   The button frame does not scale. The fill scales inside it.
+   Corner marks stay visible at rest and step 4px inward on hover. */
+
+:root {
+  --button-070-scale: 0.85;
+  --button-070-corner-move: 0px;
+  --button-070-hover-corner-move: 4px;
+  --button-070-focus-inset: -2px;
+  --button-070-color-focus: var(--color-pale-100);
+  --button-070-ease-hover: cubic-bezier(0.32, 0.72, 0, 1);
+  --button-070-ease-focus: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html body .button-070,
+html body .btn[data-button-070],
+.button-070,
+.btn[data-button-070] {
+  display: inline-grid;
+  position: relative;
+  align-items: stretch;
+  justify-items: stretch;
+  padding: 0;
+  background-color: transparent;
+  line-height: 1;
+  text-decoration: none;
+  scale: 1;
+  transform: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-style: none;
+  transition: color 0.2s var(--button-070-ease-hover);
+}
+
+html body .button-070::after,
+html body .btn[data-button-070]::after,
+.button-070::after,
+.btn[data-button-070]::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: var(--button-070-focus-inset);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  transition: box-shadow 0.3s var(--button-070-ease-focus);
+}
+
+html body .button-070:focus-visible::after,
+html body .btn[data-button-070]:focus-visible::after,
+.button-070:focus-visible::after,
+.btn[data-button-070]:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--button-070-color-focus);
+}
+
+html body .button-070__bg-wrap,
+.button-070__bg-wrap {
+  pointer-events: none;
+  display: grid;
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+html body .button-070__corner-wrap,
+.button-070__corner-wrap {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+html body .button-070__corner,
+.button-070__corner {
+  display: block;
+  padding: 0;
+  opacity: 1;
+  will-change: transform;
+  transition: translate 0.45s var(--button-070-ease-hover);
+}
+
+html body .button-070__corner.is--top-left,
+.button-070__corner.is--top-left {
+  place-self: start start;
+  translate: calc(var(--button-070-corner-move) * -1) calc(var(--button-070-corner-move) * -1);
+}
+
+html body .button-070__corner.is--top-right,
+.button-070__corner.is--top-right {
+  place-self: start end;
+  translate: var(--button-070-corner-move) calc(var(--button-070-corner-move) * -1);
+}
+
+html body .button-070__corner.is--bottom-left,
+.button-070__corner.is--bottom-left {
+  place-self: end start;
+  translate: calc(var(--button-070-corner-move) * -1) var(--button-070-corner-move);
+}
+
+html body .button-070__corner.is--bottom-right,
+.button-070__corner.is--bottom-right {
+  place-self: end end;
+  translate: var(--button-070-corner-move) var(--button-070-corner-move);
+}
+
+html body .button-070__bg,
+.button-070__bg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  scale: var(--button-070-scale);
+  transition: scale 0.4s var(--button-070-ease-hover);
+}
+
+html body .button-070__inner,
+.button-070__inner {
+  display: flex;
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html body .button-070:is(:hover, :focus-visible) .button-070__bg,
+  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__bg,
+  .button-070:is(:hover, :focus-visible) .button-070__bg,
+  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__bg {
+    scale: 1;
+    transition: scale 0.425s 0.05s var(--button-070-ease-hover);
+  }
+
+  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-left,
+  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-left,
+  .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-left,
+  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-left {
+    translate: var(--button-070-hover-corner-move) var(--button-070-hover-corner-move);
+  }
+
+  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-right,
+  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-right,
+  .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-right,
+  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-right {
+    translate: calc(var(--button-070-hover-corner-move) * -1) var(--button-070-hover-corner-move);
+  }
+
+  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-left,
+  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-left,
+  .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-left,
+  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-left {
+    translate: var(--button-070-hover-corner-move) calc(var(--button-070-hover-corner-move) * -1);
+  }
+
+  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-right,
+  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-right,
+  .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-right,
+  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-right {
+    translate: calc(var(--button-070-hover-corner-move) * -1) calc(var(--button-070-hover-corner-move) * -1);
+  }
+}
