@@ -1,15 +1,22 @@
 /* Kiln site styles, linked from Webflow custom code.
-   Colour variables and text styles are from the Present page.
-   Figma letter spacing is a percentage of the size, so 8 is 0.08em.
-   Display is the stand-in for the wordmark, nav, eyebrow, detail, and buttons.
-   Body is the stand-in for headings and running text.
-   Swap either family on its own line. */
+   Layout, type sizes, and colour live on Designer classes so they stay editable.
+   This file keeps the two font stand-ins, the Osmo scaling system, and the
+   Osmo Vimeo background behaviour. Swap either family on its own line. */
 
+/* ------------------------- Browser Font Smoothing by Osmo [https://osmo.supply/] ----- */
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ------------------------- Scaling System by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/resource/scaling-system
+   Heading sizes are em on Designer classes. Copy, nav, and buttons stay px. */
 :root {
   --font-display: Inter, sans-serif;
   --font-body: Inter, sans-serif;
 
-  /* Colour */
   --color-pale-08: #f6f3ec14;
   --color-pale-16: #f6f3ec29;
   --color-pale-24: #f6f3ec3d;
@@ -31,502 +38,91 @@
   --color-neutral-900: #151313;
   --color-surface: #f3f3f3;
 
-  /* Nav links. Present sets this style in the display face. */
-  --type-nav-links-family: var(--font-display);
-  --type-nav-links-size: 13px;
-  --type-nav-links-weight: 400;
-  --type-nav-links-line-height: 1.5;
-  --type-nav-links-letter-spacing: 0;
-
-  /* Eyebrow. Present sets this style in the display face. */
-  --type-eyebrow-family: var(--font-display);
-  --type-eyebrow-size: 12px;
-  --type-eyebrow-weight: 400;
-  --type-eyebrow-line-height: 1.3;
-  --type-eyebrow-letter-spacing: 0.08em;
-
-  /* Detail. Present sets this style in the display face. */
-  --type-detail-family: var(--font-display);
-  --type-detail-size: 10px;
-  --type-detail-weight: 400;
-  --type-detail-line-height: 1;
-  --type-detail-letter-spacing: 0.08em;
-
-  /* H1. Present sets this style in the body face. */
-  --type-h1-family: var(--font-body);
-  --type-h1-size: 64px;
-  --type-h1-weight: 700;
-  --type-h1-line-height: 1.1;
-  --type-h1-letter-spacing: -0.02em;
-
-  /* H2. Present sets this style in the body face. */
-  --type-h2-family: var(--font-body);
-  --type-h2-size: 40px;
-  --type-h2-weight: 600;
-  --type-h2-line-height: 1;
-  --type-h2-letter-spacing: -0.01em;
-
-  /* H3. Present draws this style in Inter. It uses the body family. */
-  --type-h3-family: var(--font-body);
-  --type-h3-size: 24px;
-  --type-h3-weight: 600;
-  --type-h3-line-height: 1.3;
-  --type-h3-letter-spacing: -0.02em;
-
-  /* H4. Present sets this style in the body face. */
-  --type-h4-family: var(--font-body);
-  --type-h4-size: 20px;
-  --type-h4-weight: 600;
-  --type-h4-line-height: 1.3;
-  --type-h4-letter-spacing: -0.02em;
-
-  /* H5. Present sets this style in the body face. */
-  --type-h5-family: var(--font-body);
-  --type-h5-size: 17px;
-  --type-h5-weight: 500;
-  --type-h5-line-height: 1.3;
-  --type-h5-letter-spacing: -0.02em;
-
-  /* Body L. Present sets this style in the body face. */
-  --type-body-l-family: var(--font-body);
-  --type-body-l-size: 17px;
-  --type-body-l-weight: 400;
-  --type-body-l-line-height: 1.4;
-  --type-body-l-letter-spacing: 0;
-
-  /* Body. Present sets this style in the body face. */
-  --type-body-family: var(--font-body);
-  --type-body-size: 15px;
-  --type-body-weight: 400;
-  --type-body-line-height: 1.5;
-  --type-body-letter-spacing: 0;
-
-  /* Body small. Present draws this style in Haffer VF. It uses the body family. */
-  --type-body-small-family: var(--font-body);
-  --type-body-small-size: 14px;
-  --type-body-small-weight: 500;
-  --type-body-small-line-height: 1;
-  --type-body-small-letter-spacing: 0;
-
-  /* Present home heading. Same tracking as H1, at the frame size of 96px and line height 1.05. */
-  --type-hero-title-family: var(--font-body);
-  --type-hero-title-size: 96px;
-  --type-hero-title-weight: 700;
-  --type-hero-title-line-height: 1.05;
-  --type-hero-title-letter-spacing: -0.02em;
-
-  /* Present home support line. 16px on the frame, line height 1.5. */
-  --type-hero-support-family: var(--font-body);
-  --type-hero-support-size: 16px;
-  --type-hero-support-weight: 400;
-  --type-hero-support-line-height: 1.5;
-  --type-hero-support-letter-spacing: 0;
+  --size-unit: 16;
+  --size-container-ideal: 1440;
+  --size-container-min: 992px;
+  --size-container-max: 1920px;
+  --size-container: clamp(var(--size-container-min), 100vw, var(--size-container-max));
+  --size-font: calc(var(--size-container) / (var(--size-container-ideal) / var(--size-unit)));
 }
 
-body {
+body,
+html body {
   font-family: var(--font-body);
-  font-size: var(--type-body-size);
-  font-weight: var(--type-body-weight);
-  line-height: var(--type-body-line-height);
-  letter-spacing: var(--type-body-letter-spacing);
+  font-size: var(--size-font) !important;
 }
 
-h1,
-.type-h1 {
-  font-family: var(--type-h1-family);
-  font-size: var(--type-h1-size);
-  font-weight: var(--type-h1-weight);
-  line-height: var(--type-h1-line-height);
-  letter-spacing: var(--type-h1-letter-spacing);
+html body a,
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-h2,
-.type-h2 {
-  font-family: var(--type-h2-family);
-  font-size: var(--type-h2-size);
-  font-weight: var(--type-h2-weight);
-  line-height: var(--type-h2-line-height);
-  letter-spacing: var(--type-h2-letter-spacing);
+/* Tablet. Breakpoint 992. */
+@media screen and (max-width: 991px) {
+  :root {
+    --size-container-ideal: 834;
+    --size-container-min: 768px;
+    --size-container-max: 991px;
+  }
 }
 
-h3,
-.type-h3 {
-  font-family: var(--type-h3-family);
-  font-size: var(--type-h3-size);
-  font-weight: var(--type-h3-weight);
-  line-height: var(--type-h3-line-height);
-  letter-spacing: var(--type-h3-letter-spacing);
+/* Mobile landscape. Breakpoint 768. */
+@media screen and (max-width: 767px) {
+  :root {
+    --size-container-ideal: 390;
+    --size-container-min: 480px;
+    --size-container-max: 767px;
+  }
 }
 
-h4,
-.type-h4 {
-  font-family: var(--type-h4-family);
-  font-size: var(--type-h4-size);
-  font-weight: var(--type-h4-weight);
-  line-height: var(--type-h4-line-height);
-  letter-spacing: var(--type-h4-letter-spacing);
+/* Mobile portrait. Breakpoint 480. */
+@media screen and (max-width: 479px) {
+  :root {
+    --size-container-ideal: 390;
+    --size-container-min: 0px;
+    --size-container-max: 479px;
+  }
 }
 
-h5,
-.type-h5 {
-  font-family: var(--type-h5-family);
-  font-size: var(--type-h5-size);
-  font-weight: var(--type-h5-weight);
-  line-height: var(--type-h5-line-height);
-  letter-spacing: var(--type-h5-letter-spacing);
+/* ------------------------- Vimeo Background Video BASIC by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/resource/vimeo-background-video
+   Cover position and the still crop are Designer classes.
+   These rules only cover the attribute fade and keeping the film off the pointer. */
+
+html body .vimeo-bg,
+html body .vimeo-bg iframe,
+html body .vimeo-bg__iframe-wrapper,
+html body .vimeo-bg__iframe,
+.vimeo-bg,
+.vimeo-bg iframe,
+.vimeo-bg__iframe-wrapper,
+.vimeo-bg__iframe {
+  pointer-events: none !important;
 }
 
-.type-body-l {
-  font-family: var(--type-body-l-family);
-  font-size: var(--type-body-l-size);
-  font-weight: var(--type-body-l-weight);
-  line-height: var(--type-body-l-line-height);
-  letter-spacing: var(--type-body-l-letter-spacing);
-}
-
-.type-body {
-  font-family: var(--type-body-family);
-  font-size: var(--type-body-size);
-  font-weight: var(--type-body-weight);
-  line-height: var(--type-body-line-height);
-  letter-spacing: var(--type-body-letter-spacing);
-}
-
-.type-body-small {
-  font-family: var(--type-body-small-family);
-  font-size: var(--type-body-small-size);
-  font-weight: var(--type-body-small-weight);
-  line-height: var(--type-body-small-line-height);
-  letter-spacing: var(--type-body-small-letter-spacing);
-}
-
-.type-eyebrow {
-  font-family: var(--type-eyebrow-family);
-  font-size: var(--type-eyebrow-size);
-  font-weight: var(--type-eyebrow-weight);
-  line-height: var(--type-eyebrow-line-height);
-  letter-spacing: var(--type-eyebrow-letter-spacing);
-  text-transform: uppercase;
-}
-
-.type-detail {
-  font-family: var(--type-detail-family);
-  font-size: var(--type-detail-size);
-  font-weight: var(--type-detail-weight);
-  line-height: var(--type-detail-line-height);
-  letter-spacing: var(--type-detail-letter-spacing);
-  text-transform: uppercase;
-}
-
-.type-nav-links {
-  font-family: var(--type-nav-links-family);
-  font-size: var(--type-nav-links-size);
-  font-weight: var(--type-nav-links-weight);
-  line-height: var(--type-nav-links-line-height);
-  letter-spacing: var(--type-nav-links-letter-spacing);
-  text-transform: uppercase;
-}
-
-/* Nav and hero. Present, desktop. */
-
-.hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 790px;
-  overflow: hidden;
-  background: var(--color-bg-slate);
-  color: var(--color-background-primary);
-}
-
-.hero-media {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  top: -15px;
-  width: 100%;
-  height: 1906.667px;
-  overflow: hidden;
-  pointer-events: none;
+html body .vimeo-bg__placeholder,
+.vimeo-bg__placeholder {
   transition: opacity 0.3s linear;
 }
 
-/* Vimeo background, from the Osmo cover pattern.
-   The still stays until a numeric data-vimeo-video-id is set and the film is playing. */
-
-.hero > .vimeo-bg {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-  background: #000;
-}
-
-.vimeo-bg__iframe-wrapper {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  transform: translate(-50%, -50%);
-}
-
-.vimeo-bg__before {
-  width: 100%;
-  padding-top: 62.5%;
-}
-
-.vimeo-bg__iframe {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  pointer-events: none;
-}
-
-.vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] ~ .hero-media {
+html body .vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] .vimeo-bg__placeholder,
+.vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] .vimeo-bg__placeholder {
   opacity: 0;
   transition-delay: 0.2s;
 }
 
-.hero-photo {
-  position: absolute;
-  left: 0;
-  top: -9.45%;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-}
+@media (prefers-reduced-motion: reduce) {
+  html body .vimeo-bg__iframe-wrapper,
+  html body .vimeo-bg__iframe,
+  .vimeo-bg__iframe-wrapper,
+  .vimeo-bg__iframe {
+    display: none !important;
+  }
 
-.hero-shade {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 900px;
-  background: linear-gradient(to bottom, #0b0c0c1a, #0b0c0fb3);
-  pointer-events: none;
-}
-
-.hero-dots {
-  position: absolute;
-  z-index: 1;
-  top: 196px;
-  width: 5px;
-  height: 565px;
-  max-width: none;
-  pointer-events: none;
-}
-
-.hero-dots-left {
-  left: 32px;
-}
-
-.hero-dots-right {
-  right: 32px;
-}
-
-.site-header {
-  position: relative;
-  z-index: 1;
-  padding: 24px 32px;
-  backdrop-filter: blur(2px);
-}
-
-.site-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.nav-bar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  height: 58px;
-  padding: 0 24px;
-  border: 1px solid var(--color-pale-16);
-  border-radius: 4px;
-  background: #0a0a0b33;
-  backdrop-filter: blur(10px);
-}
-
-.nav-brand {
-  display: flex;
-  font-family: var(--font-display);
-  line-height: 0;
-}
-
-.nav-logo {
-  display: block;
-  width: 172px;
-  height: 28px;
-  max-width: none;
-}
-
-.nav-rule {
-  display: block;
-  width: 1px;
-  height: 56px;
-  max-width: none;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
-
-.nav-link {
-  font-family: var(--type-nav-links-family);
-  font-size: var(--type-nav-links-size);
-  font-weight: var(--type-nav-links-weight);
-  line-height: var(--type-nav-links-line-height);
-  letter-spacing: var(--type-nav-links-letter-spacing);
-  color: var(--color-background-primary);
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  width: 100%;
-  padding: 0 32px 56px;
-}
-
-.hero-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hero-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-}
-
-.hero-eyebrow {
-  margin: 0;
-  font-family: var(--type-eyebrow-family);
-  font-size: var(--type-eyebrow-size);
-  font-weight: var(--type-eyebrow-weight);
-  line-height: var(--type-eyebrow-line-height);
-  letter-spacing: var(--type-eyebrow-letter-spacing);
-  color: #a4a29f;
-  text-transform: uppercase;
-}
-
-.hero-title {
-  max-width: 1117px;
-  margin: 0;
-  font-family: var(--type-hero-title-family);
-  font-size: var(--type-hero-title-size);
-  font-weight: var(--type-hero-title-weight);
-  line-height: var(--type-hero-title-line-height);
-  letter-spacing: var(--type-hero-title-letter-spacing);
-  color: var(--color-background-primary);
-}
-
-.hero-support {
-  margin: 0;
-  font-family: var(--type-hero-support-family);
-  font-size: var(--type-hero-support-size);
-  font-weight: var(--type-hero-support-weight);
-  line-height: var(--type-hero-support-line-height);
-  letter-spacing: var(--type-hero-support-letter-spacing);
-  color: #a3a19c;
-}
-
-.hero-actions {
-  display: flex;
-  align-items: flex-start;
-  gap: 32px;
-}
-
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 42px;
-  padding: 8px 24px;
-  border-radius: 2px;
-  font-family: var(--type-nav-links-family);
-  font-size: var(--type-nav-links-size);
-  font-weight: var(--type-nav-links-weight);
-  line-height: var(--type-nav-links-line-height);
-  letter-spacing: var(--type-nav-links-letter-spacing);
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.btn-orange {
-  background: var(--color-orange);
-  color: var(--color-pale-100);
-}
-
-.btn-pale {
-  background: var(--color-pale-100);
-  color: var(--color-text);
-}
-
-.btn-chevron {
-  display: block;
-  width: 7.121px;
-  height: 12.753px;
-  max-width: none;
-}
-
-.btn-corner {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  max-width: none;
-  pointer-events: none;
-}
-
-.btn-pale .btn-corner {
-  width: 9px;
-  height: 9px;
-}
-
-.btn-corner-tl {
-  left: 4px;
-  top: 4px;
-}
-
-.btn-corner-tr {
-  right: 4px;
-  top: 4px;
-  transform: rotate(90deg);
-}
-
-.btn-corner-bl {
-  left: 4px;
-  bottom: 4px;
-  transform: rotate(-90deg);
-}
-
-.btn-corner-br {
-  right: 4px;
-  bottom: 4px;
-  transform: rotate(180deg);
+  html body .vimeo-bg__placeholder,
+  .vimeo-bg__placeholder {
+    opacity: 1 !important;
+    transition: none;
+  }
 }

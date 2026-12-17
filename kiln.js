@@ -42,13 +42,18 @@
     var iframe = element.querySelector("iframe");
     if (!id || !iframe || !window.Vimeo) return;
 
-    iframe.src = "https://player.vimeo.com/video/" + id + "?api=1&background=1&autoplay=0&loop=1&muted=1";
-    element.id = "vimeo-bg-index-" + index;
+    iframe.src = "https://player.vimeo.com/video/" + id + "?api=1&background=1&autoplay=1&loop=1&muted=1";
+    element.id = "vimeo-bg-basic-index-" + index;
 
     var player = new window.Vimeo.Player(element.id);
     var videoAspectRatio;
 
     player.setVolume(0);
+
+    player.on("bufferend", function () {
+      element.setAttribute("data-vimeo-activated", "true");
+      element.setAttribute("data-vimeo-loaded", "true");
+    });
 
     function sizeToVideo(width, height) {
       videoAspectRatio = height / width;
@@ -81,40 +86,6 @@
 
     fit();
     window.addEventListener("resize", fit);
-
-    player.on("play", function () {
-      element.setAttribute("data-vimeo-loaded", "true");
-      element.setAttribute("data-vimeo-playing", "true");
-    });
-
-    player.on("pause", function () {
-      element.setAttribute("data-vimeo-playing", "false");
-    });
-
-    function play() {
-      element.setAttribute("data-vimeo-activated", "true");
-      element.setAttribute("data-vimeo-playing", "true");
-      player.play();
-    }
-
-    function pause() {
-      player.pause();
-    }
-
-    if (element.getAttribute("data-vimeo-autoplay") === "false") {
-      pause();
-      return;
-    }
-
-    function onScroll() {
-      var rect = element.getBoundingClientRect();
-      var inView = rect.top < window.innerHeight && rect.bottom > 0;
-      if (inView) play();
-      else pause();
-    }
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
   }
 
   function init() {
