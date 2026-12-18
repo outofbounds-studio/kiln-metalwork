@@ -129,169 +129,228 @@ html body .vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] .vime
 
 /* ------------------------- Button 070 by Osmo [https://osmo.supply/] ----- */
 /* https://www.osmo.supply/button-pack/button-070
-   Orange and pale fills, size, and type live on Designer classes.
-   The button frame does not scale. The fill scales inside it.
-   Corner marks stay visible at rest and step 4px inward on hover. */
+   Kiln only changes the orange and pale colours, and keeps the corner
+   marks visible on the frame. On hover they step 4px inward. */
 
 :root {
+  --button-070-color: #fff;
+  --button-070-color-background: transparent;
+  --button-070-hover-color: #131313;
+  --button-070-hover-color-background: #fff;
+  --button-070-color-focus: #fff;
+  --button-070-corner-color: #fff;
+  --button-070-corner-size: 0.375em;
+  --button-070-corner-border-radius: 0em;
+  --button-070-corner-border-width: 0.0625em;
+  --button-070-corner-move: 0em;
+  --button-070-hover-corner-color: #131313;
+  --button-070-hover-corner-move: 0.25em;
+  --button-070-hover-corner-border-radius: 0em;
+  --button-070-padding: 0.75em 1em;
+  --button-070-border-radius: 0.25em;
   --button-070-scale: 0.85;
-  --button-070-corner-move: 0px;
-  --button-070-hover-corner-move: 4px;
-  --button-070-focus-inset: -2px;
-  --button-070-color-focus: var(--color-pale-100);
+  --button-070-focus-inset: -0.125em;
   --button-070-ease-hover: cubic-bezier(0.32, 0.72, 0, 1);
   --button-070-ease-focus: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-html body .button-070,
-html body .btn[data-button-070],
-.button-070,
-.btn[data-button-070] {
+html body .button-070 {
   display: inline-grid;
-  position: relative;
   align-items: stretch;
   justify-items: stretch;
+}
+
+.button-070 {
+  --button-070-corner-size: 8px;
+  --button-070-corner-border-width: 2px;
+  --button-070-corner-move: 0px;
+  --button-070-hover-corner-move: 4px;
+  --button-070-padding: 8px 24px;
+  --button-070-border-radius: 2px;
+  --button-070-focus-inset: -2px;
+  color: var(--button-070-color);
+  -webkit-user-select: none;
+  user-select: none;
+  background-color: #0000;
+  outline-style: none;
   padding: 0;
-  background-color: transparent;
   line-height: 1;
   text-decoration: none;
-  scale: 1;
-  transform: none;
-  user-select: none;
-  -webkit-user-select: none;
+  display: inline-grid;
+  position: relative;
   -webkit-tap-highlight-color: transparent;
-  outline-style: none;
   transition: color 0.2s var(--button-070-ease-hover);
 }
 
-html body .button-070::after,
-html body .btn[data-button-070]::after,
-.button-070::after,
-.btn[data-button-070]::after {
+.btn.btn-orange {
+  --button-070-color: var(--color-pale-100);
+  --button-070-hover-color: var(--color-pale-100);
+  --button-070-color-background: var(--color-orange);
+  --button-070-hover-color-background: var(--color-orange);
+  --button-070-corner-color: var(--color-pale-100);
+  --button-070-hover-corner-color: var(--color-pale-100);
+  --button-070-color-focus: var(--color-pale-100);
+}
+
+.btn.btn-pale {
+  --button-070-color: var(--color-text);
+  --button-070-hover-color: var(--color-text);
+  --button-070-color-background: var(--color-pale-100);
+  --button-070-hover-color-background: var(--color-pale-100);
+  --button-070-corner-color: var(--color-orange);
+  --button-070-hover-corner-color: var(--color-orange);
+  --button-070-color-focus: var(--color-pale-100);
+}
+
+.button-070::after {
   content: "";
   display: block;
   position: absolute;
   inset: var(--button-070-focus-inset);
-  border-radius: inherit;
+  border-radius: var(--button-070-border-radius);
+  transition: box-shadow 0.3s var(--button-070-ease-focus);
   pointer-events: none;
   z-index: 1;
-  transition: box-shadow 0.3s var(--button-070-ease-focus);
 }
 
-html body .button-070:focus-visible::after,
-html body .btn[data-button-070]:focus-visible::after,
-.button-070:focus-visible::after,
-.btn[data-button-070]:focus-visible::after {
-  box-shadow: 0 0 0 2px var(--button-070-color-focus);
+.button-070:is(:focus-visible)::after {
+  box-shadow: 0 0 0 0.125em var(--button-070-color-focus);
 }
 
-html body .button-070__bg-wrap,
 .button-070__bg-wrap {
   pointer-events: none;
-  display: grid;
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
+  display: grid;
 }
 
-html body .button-070__corner-wrap,
 .button-070__corner-wrap {
-  display: grid;
+  z-index: 1;
   grid-area: 1 / 1;
-  grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  display: grid;
 }
 
-html body .button-070__corner,
 .button-070__corner {
-  display: block;
+  width: var(--button-070-corner-size);
+  height: var(--button-070-corner-size);
   padding: 0;
-  opacity: 1;
   will-change: transform;
-  transition: translate 0.45s var(--button-070-ease-hover);
+  transition: border-color 0.2s var(--button-070-ease-hover), translate 0.45s var(--button-070-ease-hover), border-radius 0.45s var(--button-070-ease-hover);
 }
 
-html body .button-070__corner.is--top-left,
 .button-070__corner.is--top-left {
-  place-self: start start;
-  translate: calc(var(--button-070-corner-move) * -1) calc(var(--button-070-corner-move) * -1);
+  border-top-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--button-070-corner-color);
+  border-left-color: var(--button-070-corner-color);
+  border-top-left-radius: var(--button-070-corner-border-radius);
+  border-top-width: var(--button-070-corner-border-width);
+  border-left-width: var(--button-070-corner-border-width);
+  place-self: flex-start;
+  translate: calc(var(--button-070-corner-move) * -1) calc(var(--button-070-corner-move) * -1) 0;
 }
 
-html body .button-070__corner.is--top-right,
 .button-070__corner.is--top-right {
-  place-self: start end;
-  translate: var(--button-070-corner-move) calc(var(--button-070-corner-move) * -1);
+  border-top-right-radius: var(--button-070-corner-border-radius);
+  border-top-style: solid;
+  border-right-style: solid;
+  border-right-color: var(--button-070-corner-color);
+  border-right-width: var(--button-070-corner-border-width);
+  border-top-width: var(--button-070-corner-border-width);
+  border-top-color: var(--button-070-corner-color);
+  place-self: flex-start flex-end;
+  translate: calc(var(--button-070-corner-move) * 1) calc(var(--button-070-corner-move) * -1) 0;
 }
 
-html body .button-070__corner.is--bottom-left,
 .button-070__corner.is--bottom-left {
-  place-self: end start;
-  translate: calc(var(--button-070-corner-move) * -1) var(--button-070-corner-move);
+  border-bottom-left-radius: var(--button-070-corner-border-radius);
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-bottom-width: var(--button-070-corner-border-width);
+  border-bottom-color: var(--button-070-corner-color);
+  border-left-width: var(--button-070-corner-border-width);
+  border-left-color: var(--button-070-corner-color);
+  place-self: flex-end flex-start;
+  translate: calc(var(--button-070-corner-move) * -1) calc(var(--button-070-corner-move) * 1) 0;
 }
 
-html body .button-070__corner.is--bottom-right,
 .button-070__corner.is--bottom-right {
-  place-self: end end;
-  translate: var(--button-070-corner-move) var(--button-070-corner-move);
+  border-bottom-right-radius: var(--button-070-corner-border-radius);
+  border-bottom-style: solid;
+  border-right-style: solid;
+  border-bottom-width: var(--button-070-corner-border-width);
+  border-bottom-color: var(--button-070-corner-color);
+  border-right-width: var(--button-070-corner-border-width);
+  border-right-color: var(--button-070-corner-color);
+  place-self: flex-end;
+  translate: calc(var(--button-070-corner-move) * 1) calc(var(--button-070-corner-move) * 1) 0;
 }
 
-html body .button-070__bg,
 .button-070__bg {
+  background-color: var(--button-070-color-background);
+  border-radius: var(--button-070-border-radius);
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
+  padding: 0;
   scale: var(--button-070-scale);
-  transition: scale 0.4s var(--button-070-ease-hover);
+  transition: background-color 0.2s var(--button-070-ease-hover), scale 0.4s var(--button-070-ease-hover);
 }
 
-html body .button-070__inner,
 .button-070__inner {
-  display: flex;
-  grid-area: 1 / 1;
-  z-index: 1;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   height: 100%;
+  padding: var(--button-070-padding);
+  z-index: 1;
+  grid-area: 1 / 1;
+  justify-content: center;
+  align-items: center;
+  display: flex;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html body .button-070:is(:hover, :focus-visible) .button-070__bg,
-  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__bg,
-  .button-070:is(:hover, :focus-visible) .button-070__bg,
-  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__bg {
-    scale: 1;
-    transition: scale 0.425s 0.05s var(--button-070-ease-hover);
+  .button-070:is(:hover, :focus-visible),
+  [data-hover]:is(:hover, :focus-visible) .button-070 {
+    color: var(--button-070-hover-color);
+    transition: color 0.2s 0.05s var(--button-070-ease-hover);
   }
 
-  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-left,
-  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-left,
+  .button-070:is(:hover, :focus-visible) .button-070__corner,
+  [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__corner {
+    --button-070-corner-border-radius: var(--button-070-hover-corner-border-radius);
+    --button-070-corner-color: var(--button-070-hover-corner-color);
+    transition: border-color 0.2s 0.05s var(--button-070-ease-hover), translate 0.45s 0.05s var(--button-070-ease-hover), border-radius 0.45s 0.05s var(--button-070-ease-hover);
+  }
+
   .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-left,
-  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-left {
-    translate: var(--button-070-hover-corner-move) var(--button-070-hover-corner-move);
+  [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__corner.is--top-left {
+    translate: calc(var(--button-070-hover-corner-move) * 1) calc(var(--button-070-hover-corner-move) * 1) 0;
   }
 
-  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-right,
-  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-right,
   .button-070:is(:hover, :focus-visible) .button-070__corner.is--top-right,
-  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--top-right {
-    translate: calc(var(--button-070-hover-corner-move) * -1) var(--button-070-hover-corner-move);
+  [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__corner.is--top-right {
+    translate: calc(var(--button-070-hover-corner-move) * -1) calc(var(--button-070-hover-corner-move) * 1) 0;
   }
 
-  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-left,
-  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-left,
   .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-left,
-  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-left {
-    translate: var(--button-070-hover-corner-move) calc(var(--button-070-hover-corner-move) * -1);
+  [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__corner.is--bottom-left {
+    translate: calc(var(--button-070-hover-corner-move) * 1) calc(var(--button-070-hover-corner-move) * -1) 0;
   }
 
-  html body .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-right,
-  html body .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-right,
   .button-070:is(:hover, :focus-visible) .button-070__corner.is--bottom-right,
-  .btn[data-button-070]:is(:hover, :focus-visible) .button-070__corner.is--bottom-right {
-    translate: calc(var(--button-070-hover-corner-move) * -1) calc(var(--button-070-hover-corner-move) * -1);
+  [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__corner.is--bottom-right {
+    translate: calc(var(--button-070-hover-corner-move) * -1) calc(var(--button-070-hover-corner-move) * -1) 0;
+  }
+
+  .button-070:is(:hover, :focus-visible) .button-070__bg,
+  [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__bg {
+    background-color: var(--button-070-hover-color-background);
+    scale: 1;
+    transition: background-color 0.2s 0.05s var(--button-070-ease-hover), scale 0.425s 0.05s var(--button-070-ease-hover);
   }
 }
