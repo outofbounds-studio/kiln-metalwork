@@ -130,7 +130,7 @@ html body .vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] .vime
 /* ------------------------- Button 070 by Osmo [https://osmo.supply/] ----- */
 /* https://www.osmo.supply/button-pack/button-070
    Kiln only changes the orange and pale colours, and turns the fill scale off.
-   An 8px mark is centred on each corner (4px outside the fill). On hover it steps 4px inward. */
+   An 8px mark sits 4px inside each corner, fully on the fill. On hover it steps 4px further inward. */
 
 :root {
   --button-070-color: #fff;
@@ -164,8 +164,8 @@ html body .button-070 {
   --button-070-scale: 1;
   --button-070-corner-size: 8px;
   --button-070-corner-border-width: 2px;
-  --button-070-corner-move: 4px;
-  --button-070-hover-corner-move: 0px;
+  --button-070-corner-move: -4px;
+  --button-070-hover-corner-move: 8px;
   --button-070-padding: 8px 24px;
   --button-070-border-radius: 2px;
   --button-070-focus-inset: -2px;
