@@ -129,8 +129,8 @@ html body .vimeo-bg[data-vimeo-activated="true"][data-vimeo-loaded="true"] .vime
 
 /* ------------------------- Button 070 by Osmo [https://osmo.supply/] ----- */
 /* https://www.osmo.supply/button-pack/button-070
-   Kiln only changes the orange and pale colours, and keeps the corner
-   marks visible on the frame. On hover they step 4px inward. */
+   Kiln only changes the orange and pale colours, and turns the fill scale off.
+   Corner marks sit 4px in from each filled corner and step a further 4px inward on hover. */
 
 :root {
   --button-070-color: #fff;
@@ -161,10 +161,11 @@ html body .button-070 {
 }
 
 .button-070 {
+  --button-070-scale: 1;
   --button-070-corner-size: 8px;
   --button-070-corner-border-width: 2px;
-  --button-070-corner-move: 0px;
-  --button-070-hover-corner-move: 4px;
+  --button-070-corner-move: -4px;
+  --button-070-hover-corner-move: 8px;
   --button-070-padding: 8px 24px;
   --button-070-border-radius: 2px;
   --button-070-focus-inset: -2px;
@@ -298,8 +299,8 @@ html body .button-070 {
   width: 100%;
   height: 100%;
   padding: 0;
-  scale: var(--button-070-scale);
-  transition: background-color 0.2s var(--button-070-ease-hover), scale 0.4s var(--button-070-ease-hover);
+  scale: 1;
+  transition: background-color 0.2s var(--button-070-ease-hover);
 }
 
 .button-070__inner {
@@ -351,6 +352,13 @@ html body .button-070 {
   [data-hover]:is(:hover, :focus-visible) .button-070 .button-070__bg {
     background-color: var(--button-070-hover-color-background);
     scale: 1;
-    transition: background-color 0.2s 0.05s var(--button-070-ease-hover), scale 0.425s 0.05s var(--button-070-ease-hover);
+    transition: background-color 0.2s 0.05s var(--button-070-ease-hover);
   }
+}
+
+/* The left rail's bottom tick lands under the buttons. Crop it off. */
+html body .hero-dots.hero-dots-left {
+  height: 552px;
+  object-fit: none;
+  object-position: left top;
 }
