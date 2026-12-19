@@ -636,7 +636,8 @@ document.addEventListener("DOMContentLoaded", () => {
 /* Liquid Glass Carousel by Osmo: https://www.osmo.supply/resource/liquid-glass-carousel
    Three.js loads from the import inside the resource script. GSAP is already on the page.
    panelHeight follows the Present images: 320px in a 650px section. Glass constants stay as Osmo wrote them.
-   Each slide is drawn as a frosted steel plate: blur, dark base tint, pale edge, grain, and button corner marks. */
+   Each slide is drawn as a frosted steel plate: blur, dark base tint, and grain.
+   The slide under the pointer warms slightly toward Kiln orange, and the highlight follows the pointer. */
 async function initLiquidGlassCarousel() {
 
   const wrappers = document.querySelectorAll("[data-glass-carousel]");
@@ -1001,22 +1002,12 @@ async function initLiquidGlassCarousel() {
       uniform float uHasMap;
       uniform vec2 uSize;
       uniform vec3 uBase;
-      uniform vec3 uPale;
+      uniform vec3 uOrange;
+      uniform float uHeat;
+      uniform vec2 uHeatUv;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-      }
-
-      float cornerMark(vec2 p, vec2 corner, vec2 dir) {
-        vec2 local = (p - corner) * dir;
-        float inset = 4.0;
-        float arm = 8.0;
-        float stroke = 2.0;
-        float x = local.x - inset;
-        float y = local.y - inset;
-        float horiz = step(0.0, x) * step(x, arm) * step(0.0, y) * step(y, stroke);
-        float vert = step(0.0, y) * step(y, arm) * step(0.0, x) * step(x, stroke);
-        return max(horiz, vert);
       }
 
       void main() {
@@ -1037,15 +1028,12 @@ async function initLiquidGlassCarousel() {
         }
         float grain = hash(floor(vUv * size)) - 0.5;
         photo += grain * 0.055;
-        vec2 p = vUv * size;
-        float edge = 1.0 - step(1.25, min(min(p.x, size.x - p.x), min(p.y, size.y - p.y)));
-        photo = mix(photo, uPale, edge * 0.78);
-        float marks = 0.0;
-        marks = max(marks, cornerMark(p, vec2(0.0, size.y), vec2(1.0, -1.0)));
-        marks = max(marks, cornerMark(p, vec2(size.x, size.y), vec2(-1.0, -1.0)));
-        marks = max(marks, cornerMark(p, vec2(0.0, 0.0), vec2(1.0, 1.0)));
-        marks = max(marks, cornerMark(p, vec2(size.x, 0.0), vec2(-1.0, 1.0)));
-        photo = mix(photo, uPale, marks);
+        if (uHeat > 0.001) {
+          vec2 delta = (vUv - uHeatUv) * vec2(size.x / max(size.y, 1.0), 1.0);
+          float spot = exp(-dot(delta, delta) * 7.5);
+          float warm = uHeat * (0.08 + 0.14 * spot);
+          photo = mix(photo, uOrange, warm);
+        }
         gl_FragColor = vec4(photo, 1.0);
       }
     `;
@@ -1058,7 +1046,9 @@ async function initLiquidGlassCarousel() {
             uHasMap: { value: 0 },
             uSize: { value: new THREE.Vector2(1, 1) },
             uBase: { value: new THREE.Color("#0a0a0b") },
-            uPale: { value: new THREE.Color("#f6f3ec") },
+            uOrange: { value: new THREE.Color("#ff500b") },
+            uHeat: { value: 0 },
+            uHeatUv: { value: new THREE.Vector2(0.5, 0.5) },
           },
           vertexShader: plateVertex,
           fragmentShader: plateFragment,
@@ -1067,7 +1057,7 @@ async function initLiquidGlassCarousel() {
         const mesh = new THREE.Mesh(panelGeometry, mat);
         mesh.visible = false;
         scene.add(mesh);
-        pool.push({ mesh, mat, srcIndex: i, bound: false });
+        pool.push({ mesh, mat, srcIndex: i, bound: false, heat: 0 });
       }
     }
 
@@ -1325,6 +1315,25 @@ async function initLiquidGlassCarousel() {
       setHover(false);
     }
 
+    function updateHeat() {
+      let hit = null;
+      if (pointerInside && lastPointerType === "mouse" && Number.isFinite(lastPointerX)) {
+        hit = rectOf(lastPointerX, lastPointerY);
+      }
+      const bounds = el.getBoundingClientRect();
+      pool.forEach((p, poolIdx) => {
+        const on = hit && hit.poolIdx === poolIdx;
+        p.heat += ((on ? 1 : 0) - p.heat) * 0.14;
+        p.mat.uniforms.uHeat.value = p.heat;
+        if (!on || !hit) return;
+        const x = lastPointerX - bounds.left;
+        const y = lastPointerY - bounds.top;
+        const u = (x - hit.left) / Math.max(1, hit.right - hit.left);
+        const v = 1 - (y - hit.top) / Math.max(1, hit.bottom - hit.top);
+        p.mat.uniforms.uHeatUv.value.set(u, v);
+      });
+    }
+
     function onClick(e) {
       if (suppressClick) {
         suppressClick = false;
@@ -1408,6 +1417,7 @@ async function initLiquidGlassCarousel() {
       scrollEnergy += (norm - scrollEnergy) * k;
 
       layout();
+      updateHeat();
       refreshHover();
 
       lensUniforms.uTime.value = performance.now() * 0.001;
@@ -1488,7 +1498,41 @@ async function initLiquidGlassCarousel() {
   });
 }
 
+function initPlateHeatFallback() {
+  document.querySelectorAll("[data-glass-carousel]").forEach((wrapper) => {
+    function items() {
+      return Array.from(wrapper.querySelectorAll("[data-glass-carousel-item]"));
+    }
+
+    function clear() {
+      items().forEach((item) => item.style.setProperty("--plate-heat", "0"));
+    }
+
+    wrapper.addEventListener("pointermove", (e) => {
+      if (wrapper.getAttribute("data-glass-carousel") === "canvas") return;
+      if ((e.pointerType || "mouse") !== "mouse") return;
+      let hit = null;
+      items().forEach((item) => {
+        const rect = item.getBoundingClientRect();
+        const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (inside) hit = { item, rect };
+        else item.style.setProperty("--plate-heat", "0");
+      });
+      if (!hit) return;
+      hit.item.style.setProperty("--plate-heat", "1");
+      hit.item.style.setProperty("--plate-x", ((e.clientX - hit.rect.left) / Math.max(1, hit.rect.width)) * 100 + "%");
+      hit.item.style.setProperty("--plate-y", ((e.clientY - hit.rect.top) / Math.max(1, hit.rect.height)) * 100 + "%");
+    });
+
+    wrapper.addEventListener("pointerleave", () => {
+      if (wrapper.getAttribute("data-glass-carousel") === "canvas") return;
+      clear();
+    });
+  });
+}
+
 // Initialize Liquid Glass Carousel
 document.addEventListener("DOMContentLoaded", () => {
   initLiquidGlassCarousel();
+  initPlateHeatFallback();
 });
