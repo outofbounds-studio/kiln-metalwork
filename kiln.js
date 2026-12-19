@@ -637,7 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
    Three.js loads from the import inside the resource script. GSAP is already on the page.
    panelHeight follows the Present images: 320px in a 650px section. Glass constants stay as Osmo wrote them.
    Each slide is drawn as a frosted steel plate: blur, dark base tint, and grain.
-   The slide under the pointer warms slightly toward Kiln orange, and the highlight follows the pointer. */
+   The hovered plate heats from beneath: a subtle orange glow sits on the edge and follows the pointer. */
 async function initLiquidGlassCarousel() {
 
   const wrappers = document.querySelectorAll("[data-glass-carousel]");
@@ -1029,10 +1029,14 @@ async function initLiquidGlassCarousel() {
         float grain = hash(floor(vUv * size)) - 0.5;
         photo += grain * 0.055;
         if (uHeat > 0.001) {
+          vec2 p = vUv * size;
+          float edgeDist = min(min(p.x, size.x - p.x), min(p.y, size.y - p.y));
+          float rim = 1.0 - smoothstep(0.0, 22.0, edgeDist);
           vec2 delta = (vUv - uHeatUv) * vec2(size.x / max(size.y, 1.0), 1.0);
-          float spot = exp(-dot(delta, delta) * 5.5);
-          float warm = uHeat * (0.10 + 0.18 * spot);
+          float follow = exp(-dot(delta, delta) * 3.2);
+          float warm = uHeat * rim * (0.16 + 0.34 * follow);
           photo = mix(photo, uOrange, warm);
+          photo += uOrange * warm * 0.12;
         }
         gl_FragColor = vec4(photo, 1.0);
       }
