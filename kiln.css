@@ -517,7 +517,7 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
 
 .glass-carousel__item::after {
   background:
-    radial-gradient(circle at var(--plate-x) var(--plate-y), #ff500b3d, transparent 58%),
-    #ff500b14;
+    radial-gradient(circle at var(--plate-x) var(--plate-y), #ff500b47, transparent 58%),
+    #ff500b1a;
   opacity: var(--plate-heat);
 }

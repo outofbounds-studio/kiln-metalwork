@@ -1030,8 +1030,8 @@ async function initLiquidGlassCarousel() {
         photo += grain * 0.055;
         if (uHeat > 0.001) {
           vec2 delta = (vUv - uHeatUv) * vec2(size.x / max(size.y, 1.0), 1.0);
-          float spot = exp(-dot(delta, delta) * 7.5);
-          float warm = uHeat * (0.08 + 0.14 * spot);
+          float spot = exp(-dot(delta, delta) * 5.5);
+          float warm = uHeat * (0.10 + 0.18 * spot);
           photo = mix(photo, uOrange, warm);
         }
         gl_FragColor = vec4(photo, 1.0);
