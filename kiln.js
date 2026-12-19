@@ -635,7 +635,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* Liquid Glass Carousel by Osmo: https://www.osmo.supply/resource/liquid-glass-carousel
    Three.js loads from the import inside the resource script. GSAP is already on the page.
-   panelHeight follows the Present images: 320px in a 650px section. Glass constants stay as Osmo wrote them. */
+   panelHeight follows the Present images: 320px in a 650px section. Glass constants stay as Osmo wrote them.
+   Each slide is drawn as a frosted steel plate: blur, dark base tint, pale edge, grain, and button corner marks. */
 async function initLiquidGlassCarousel() {
 
   const wrappers = document.querySelectorAll("[data-glass-carousel]");
@@ -986,10 +987,83 @@ async function initLiquidGlassCarousel() {
     }
 
     const panelGeometry = new THREE.PlaneGeometry(1, 1);
+    const plateVertex = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+    const plateFragment = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D uMap;
+      uniform float uHasMap;
+      uniform vec2 uSize;
+      uniform vec3 uBase;
+      uniform vec3 uPale;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+
+      float cornerMark(vec2 p, vec2 corner, vec2 dir) {
+        vec2 local = (p - corner) * dir;
+        float inset = 4.0;
+        float arm = 8.0;
+        float stroke = 2.0;
+        float x = local.x - inset;
+        float y = local.y - inset;
+        float horiz = step(0.0, x) * step(x, arm) * step(0.0, y) * step(y, stroke);
+        float vert = step(0.0, y) * step(y, arm) * step(0.0, x) * step(x, stroke);
+        return max(horiz, vert);
+      }
+
+      void main() {
+        vec2 size = max(uSize, vec2(1.0));
+        vec2 px = 1.0 / size;
+        vec3 photo = uBase;
+        if (uHasMap > 0.5) {
+          vec3 sum = texture2D(uMap, vUv).rgb * 0.28;
+          sum += texture2D(uMap, vUv + vec2(px.x, 0.0)).rgb * 0.12;
+          sum += texture2D(uMap, vUv - vec2(px.x, 0.0)).rgb * 0.12;
+          sum += texture2D(uMap, vUv + vec2(0.0, px.y)).rgb * 0.12;
+          sum += texture2D(uMap, vUv - vec2(0.0, px.y)).rgb * 0.12;
+          sum += texture2D(uMap, vUv + px).rgb * 0.06;
+          sum += texture2D(uMap, vUv - px).rgb * 0.06;
+          sum += texture2D(uMap, vUv + vec2(px.x, -px.y)).rgb * 0.06;
+          sum += texture2D(uMap, vUv + vec2(-px.x, px.y)).rgb * 0.06;
+          photo = mix(sum, uBase, 0.34);
+        }
+        float grain = hash(floor(vUv * size)) - 0.5;
+        photo += grain * 0.055;
+        vec2 p = vUv * size;
+        float edge = 1.0 - step(1.25, min(min(p.x, size.x - p.x), min(p.y, size.y - p.y)));
+        photo = mix(photo, uPale, edge * 0.78);
+        float marks = 0.0;
+        marks = max(marks, cornerMark(p, vec2(0.0, size.y), vec2(1.0, -1.0)));
+        marks = max(marks, cornerMark(p, vec2(size.x, size.y), vec2(-1.0, -1.0)));
+        marks = max(marks, cornerMark(p, vec2(0.0, 0.0), vec2(1.0, 1.0)));
+        marks = max(marks, cornerMark(p, vec2(size.x, 0.0), vec2(-1.0, 1.0)));
+        photo = mix(photo, uPale, marks);
+        gl_FragColor = vec4(photo, 1.0);
+      }
+    `;
     const pool = [];
     for (let r = 0; r < repeats; r++) {
       for (let i = 0; i < total; i++) {
-        const mat = new THREE.MeshBasicMaterial({ color: 0xdddddd, transparent: true });
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: { value: null },
+            uHasMap: { value: 0 },
+            uSize: { value: new THREE.Vector2(1, 1) },
+            uBase: { value: new THREE.Color("#0a0a0b") },
+            uPale: { value: new THREE.Color("#f6f3ec") },
+          },
+          vertexShader: plateVertex,
+          fragmentShader: plateFragment,
+          transparent: true,
+        });
         const mesh = new THREE.Mesh(panelGeometry, mat);
         mesh.visible = false;
         scene.add(mesh);
@@ -1094,12 +1168,12 @@ async function initLiquidGlassCarousel() {
         const w = src.aspect * panelH * shrink;
 
         if (src.tex && !p.bound) {
-          p.mat.map = src.tex;
-          p.mat.color.set(0xffffff);
-          p.mat.needsUpdate = true;
+          p.mat.uniforms.uMap.value = src.tex;
+          p.mat.uniforms.uHasMap.value = 1;
           p.bound = true;
         }
 
+        p.mat.uniforms.uSize.value.set(w, h);
         p.mesh.visible = true;
         p.mesh.position.set(centerX, 0, 0);
         p.mesh.scale.set(w, h, 1);
