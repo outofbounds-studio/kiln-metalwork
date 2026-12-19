@@ -433,16 +433,6 @@ html body .hero-dots.hero-dots-left {
   cursor: grabbing;
 }
 
-/* Once the canvas takes over, the list stays for screen readers only */
-[data-glass-carousel="canvas"] [data-glass-carousel-list] {
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-content] {
   visibility: hidden;
 }
@@ -470,4 +460,28 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   inset: 0%;
   overflow-x: auto;
   column-gap: 40px;
+}
+
+/* Once the canvas takes over, the list stays for screen readers only.
+   These rules follow the Collection List track so the 1px hide still wins. */
+[data-glass-carousel="canvas"] [data-glass-carousel-list],
+[data-glass-carousel="canvas"] [data-glass-carousel-list].w-dyn-items {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The Collection List wrapper sits above the canvas and would otherwise
+   take the drag and wheel. Reduced motion still uses the authored list. */
+[data-glass-carousel="canvas"] .glass-carousel__collection,
+[data-glass-carousel="canvas"] .glass-carousel__collection .w-dyn-list,
+[data-glass-carousel="canvas"] [data-glass-carousel-list] {
+  pointer-events: none;
+}
+
+[data-glass-carousel="canvas"] [data-glass-carousel-canvas] {
+  z-index: 1;
 }
