@@ -401,10 +401,10 @@ html body .hero-dots.hero-dots-left {
 }
 
 /* What Kiln is paragraph write. Unwritten characters stay out of the line
-   so the corner brackets can follow the copy as it is written. */
-.about-support.is-writing .about-char {
-  display: inline-block;
-  text-align: center;
+   so the corner brackets can follow the copy as it is written.
+   Words stay intact, so the line breaks where the finished paragraph breaks. */
+.about-support.is-writing .about-word {
+  white-space: nowrap;
 }
 
 .about-support.is-writing .about-char.is-pending {

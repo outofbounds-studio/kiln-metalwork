@@ -438,35 +438,33 @@ document.addEventListener("DOMContentLoaded", () => {
       var parent = textNode.parentNode;
       var text = textNode.textContent;
       var fragment = document.createDocumentFragment();
+      var word = null;
       for (var i = 0; i < text.length; i++) {
+        var character = text.charAt(i);
         var span = document.createElement("span");
         span.className = "about-char is-pending";
-        span.textContent = text.charAt(i);
-        span.dataset.char = text.charAt(i);
-        fragment.appendChild(span);
+        span.textContent = character;
+        span.dataset.char = character;
         chars.push(span);
+        if (character === " ") {
+          word = null;
+          fragment.appendChild(span);
+        } else {
+          if (!word) {
+            word = document.createElement("span");
+            word.className = "about-word";
+            fragment.appendChild(word);
+          }
+          word.appendChild(span);
+        }
       }
       parent.replaceChild(fragment, textNode);
     });
     return chars;
   }
 
-  function lockWidths(chars) {
-    chars.forEach(function (span) {
-      span.classList.remove("is-pending");
-      span.style.width = "";
-    });
-    chars.forEach(function (span) {
-      if (span.dataset.char === " ") span.textContent = "\u00a0";
-      span.style.width = span.getBoundingClientRect().width + "px";
-    });
-    chars.forEach(function (span) {
-      span.classList.add("is-pending");
-    });
-  }
-
   function placeCorners(link, chars) {
-    var visible = chars.filter(function (span) {
+    var visible = Array.prototype.filter.call(chars, function (span) {
       return !span.classList.contains("is-pending");
     });
     if (!visible.length) return;
@@ -552,7 +550,6 @@ document.addEventListener("DOMContentLoaded", () => {
       paragraph.setAttribute("aria-label", paragraph.textContent.replace(/\s+/g, " ").trim());
       var chars = splitParagraph(paragraph);
       paragraph.classList.add("is-writing");
-      lockWidths(chars);
       var active = [];
       var next = 0;
       var opened = 0;
@@ -613,6 +610,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }, { threshold: 0.4 });
     observer.observe(paragraph);
+
+    window.addEventListener("resize", function () {
+      if (!started || paragraph.dataset.kilnWrite === "done") return;
+      var chars = paragraph.querySelectorAll(".about-char");
+      if (chars.length) placeCorners(link, chars);
+    });
   }
 
   if (document.readyState === "loading") {
