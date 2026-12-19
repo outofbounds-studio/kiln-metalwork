@@ -389,3 +389,243 @@ function initGradientWaveText() {
 document.addEventListener("DOMContentLoaded", () => {
   initGradientWaveText();
 });
+
+/* What Kiln is paragraph.
+   Character scramble follows the Aino nav links:
+   https://aino.agency/work/sandisk
+   The copy stays in the HTML. Reduced motion leaves the final paragraph and brackets. */
+(function () {
+  var UPPER = "$MBNQØW@&R8GD6S9ÖOH#ÉE5UK0ÄÅA2XP34ZC%VIF17YTJL*";
+  var LOWER = UPPER.toLowerCase().replace(/[0-9@&#$%()[\]{}|\\/?!;*^]/g, "");
+  var DURATION = 1000;
+  var TICK = 25;
+  var STEP = 32;
+  var OPENING = 4;
+
+  function easeOutQuint(value) {
+    return 1 + --value * value * value * value * value;
+  }
+
+  function lerp(from, to, amount) {
+    return from * (1 - amount) + to * amount;
+  }
+
+  function scrambleChar(char, progress) {
+    var lower = char === char.toLowerCase() && char !== char.toUpperCase();
+    var alphabet = lower ? LOWER : UPPER;
+    var index = alphabet.indexOf(lower ? char : char.toUpperCase());
+    if (index < 0) return char;
+    var eased = easeOutQuint(Math.min(progress, 1));
+    var wave = 1 - 2 * Math.abs(eased - 0.5);
+    var far = index < alphabet.length / 2 ? alphabet.length - 1 : 0;
+    return alphabet[Math.floor(lerp(index, far, wave))];
+  }
+
+  function canScramble(char) {
+    return !!(char.trim() && (UPPER.indexOf(char.toUpperCase()) >= 0 || LOWER.indexOf(char) >= 0));
+  }
+
+  function splitParagraph(paragraph) {
+    var chars = [];
+    var walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    var node = walker.nextNode();
+    while (node) {
+      nodes.push(node);
+      node = walker.nextNode();
+    }
+    nodes.forEach(function (textNode) {
+      var parent = textNode.parentNode;
+      var text = textNode.textContent;
+      var fragment = document.createDocumentFragment();
+      for (var i = 0; i < text.length; i++) {
+        var span = document.createElement("span");
+        span.className = "about-char is-pending";
+        span.textContent = text.charAt(i);
+        span.dataset.char = text.charAt(i);
+        fragment.appendChild(span);
+        chars.push(span);
+      }
+      parent.replaceChild(fragment, textNode);
+    });
+    return chars;
+  }
+
+  function lockWidths(chars) {
+    chars.forEach(function (span) {
+      span.classList.remove("is-pending");
+      span.style.width = "";
+    });
+    chars.forEach(function (span) {
+      if (span.dataset.char === " ") span.textContent = "\u00a0";
+      span.style.width = span.getBoundingClientRect().width + "px";
+    });
+    chars.forEach(function (span) {
+      span.classList.add("is-pending");
+    });
+  }
+
+  function placeCorners(link, chars) {
+    var visible = chars.filter(function (span) {
+      return !span.classList.contains("is-pending");
+    });
+    if (!visible.length) return;
+    var linkRect = link.getBoundingClientRect();
+    var style = window.getComputedStyle(link);
+    var padTop = parseFloat(style.paddingTop) || 0;
+    var padRight = parseFloat(style.paddingRight) || 0;
+    var padBottom = parseFloat(style.paddingBottom) || 0;
+    var padLeft = parseFloat(style.paddingLeft) || 0;
+    var left = Infinity;
+    var top = Infinity;
+    var right = -Infinity;
+    var bottom = -Infinity;
+    visible.forEach(function (span) {
+      var rect = span.getBoundingClientRect();
+      if (!rect.width && !rect.height) return;
+      left = Math.min(left, rect.left);
+      top = Math.min(top, rect.top);
+      right = Math.max(right, rect.right);
+      bottom = Math.max(bottom, rect.bottom);
+    });
+    if (!isFinite(left)) return;
+    var frameLeft = left - linkRect.left - padLeft;
+    var frameTop = top - linkRect.top - padTop;
+    var frameRight = linkRect.right - right - padRight;
+    var frameBottom = linkRect.bottom - bottom - padBottom;
+    var corners = link.querySelectorAll(".about-corner");
+    corners.forEach(function (corner) {
+      corner.style.top = "auto";
+      corner.style.right = "auto";
+      corner.style.bottom = "auto";
+      corner.style.left = "auto";
+    });
+    var tl = link.querySelector(".about-corner-tl");
+    var tr = link.querySelector(".about-corner-tr");
+    var bl = link.querySelector(".about-corner-bl");
+    var br = link.querySelector(".about-corner-br");
+    if (tl) {
+      tl.style.top = frameTop + "px";
+      tl.style.left = frameLeft + "px";
+    }
+    if (tr) {
+      tr.style.top = frameTop + "px";
+      tr.style.right = frameRight + "px";
+    }
+    if (bl) {
+      bl.style.bottom = frameBottom + "px";
+      bl.style.left = frameLeft + "px";
+    }
+    if (br) {
+      br.style.bottom = frameBottom + "px";
+      br.style.right = frameRight + "px";
+    }
+  }
+
+  function clearCorners(link) {
+    link.querySelectorAll(".about-corner").forEach(function (corner) {
+      corner.style.top = "";
+      corner.style.right = "";
+      corner.style.bottom = "";
+      corner.style.left = "";
+    });
+  }
+
+  function restoreParagraph(paragraph, original) {
+    paragraph.classList.remove("is-writing");
+    paragraph.innerHTML = original;
+  }
+
+  function initAboutWrite() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var paragraph = document.querySelector("[data-kiln-write]") || document.querySelector(".about-support");
+    var link = paragraph && paragraph.closest(".about-link");
+    if (!paragraph || !link || paragraph.dataset.kilnWrite === "done") return;
+
+    var original = paragraph.innerHTML;
+    var started = false;
+
+    function start() {
+      if (started) return;
+      started = true;
+      paragraph.setAttribute("aria-label", paragraph.textContent.replace(/\s+/g, " ").trim());
+      var chars = splitParagraph(paragraph);
+      paragraph.classList.add("is-writing");
+      lockWidths(chars);
+      var active = [];
+      var next = 0;
+      var opened = 0;
+
+      function reveal(span) {
+        span.classList.remove("is-pending");
+        if (canScramble(span.dataset.char)) {
+          active.push({ span: span, start: Date.now() });
+        }
+        placeCorners(link, chars);
+      }
+
+      while (next < chars.length && opened < OPENING) {
+        var opening = chars[next++];
+        reveal(opening);
+        if (opening.dataset.char.trim()) opened += 1;
+      }
+
+      var writer = window.setInterval(function () {
+        if (next >= chars.length) {
+          window.clearInterval(writer);
+          return;
+        }
+        reveal(chars[next++]);
+      }, STEP);
+
+      var ticker = window.setInterval(function () {
+        var now = Date.now();
+        active = active.filter(function (item) {
+          var progress = (now - item.start) / DURATION;
+          if (progress >= 0.99) {
+            item.span.textContent = item.span.dataset.char;
+            return false;
+          }
+          item.span.textContent = scrambleChar(item.span.dataset.char, progress);
+          return true;
+        });
+        placeCorners(link, chars);
+        if (next >= chars.length && !active.length) {
+          window.clearInterval(ticker);
+          paragraph.setAttribute("data-kiln-write", "done");
+          restoreParagraph(paragraph, original);
+          clearCorners(link);
+        }
+      }, TICK);
+    }
+
+    if (!("IntersectionObserver" in window)) {
+      start();
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        start();
+      });
+    }, { threshold: 0.4 });
+    observer.observe(paragraph);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(initAboutWrite);
+      } else {
+        initAboutWrite();
+      }
+    });
+  } else if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(initAboutWrite);
+  } else {
+    initAboutWrite();
+  }
+})();

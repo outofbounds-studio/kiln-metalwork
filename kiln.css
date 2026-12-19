@@ -392,3 +392,14 @@ html body .hero-dots.hero-dots-left {
 [data-shutter-scroll-transition][data-shutter-height="1.5em"] [data-shutter-scroll-row] {
   height: 1.5em;
 }
+
+/* What Kiln is paragraph write. Unwritten characters stay out of the line
+   so the corner brackets can follow the copy as it is written. */
+.about-support.is-writing .about-char {
+  display: inline-block;
+  text-align: center;
+}
+
+.about-support.is-writing .about-char.is-pending {
+  display: none;
+}
