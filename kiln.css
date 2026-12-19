@@ -357,6 +357,13 @@ html body .button-070 {
   }
 }
 
+/* Hero height. Designer holds 100dvh. This is the fallback where dvh is missing. */
+@supports not (height: 100dvh) {
+  html body .hero {
+    min-height: 100vh;
+  }
+}
+
 /* The left rail's bottom tick lands under the buttons. Crop it off. */
 html body .hero-dots.hero-dots-left {
   height: 552px;
