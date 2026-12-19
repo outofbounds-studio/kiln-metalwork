@@ -7,15 +7,22 @@ Hosted assets for the Kiln Webflow site, same pattern as [condition-gym](https:/
 ### Head
 
 ```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
 <link rel="stylesheet" href="https://outofbounds-studio.github.io/kiln-metalwork/kiln.css">
 ```
 
 ### Footer
 
+`ScrollTrigger` and `SplitText` load after `gsap.min.js` and before `kiln.js`.
+
 ```html
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
 <script src="https://outofbounds-studio.github.io/kiln-metalwork/kiln.js"></script>
 ```
 
-Layout, type sizes, and colour live on Designer classes. `kiln.css` keeps the two font stand-ins, the [Osmo scaling system](https://www.osmo.supply/resource/scaling-system), the [Osmo Vimeo background](https://www.osmo.supply/resource/vimeo-background-video) (basic, no play or pause), and the [Osmo button 070](https://www.osmo.supply/button-pack/button-070) corners. The fill stays full size. An 8px corner mark sits 4px inside each corner, fully on the fill, and steps 2px further inward on hover. The left rail stops above the buttons so its bottom tick does not sit under them.
+Layout, type sizes, and colour live on Designer classes. `kiln.css` keeps the two font stand-ins, the [Osmo scaling system](https://www.osmo.supply/resource/scaling-system), the [Osmo Vimeo background](https://www.osmo.supply/resource/vimeo-background-video) (basic, no play or pause), the [Osmo button 070](https://www.osmo.supply/button-pack/button-070) corners, and the [Osmo shutter scroll transition](https://www.osmo.supply/resource/shutter-scroll-transition) behaviour. The fill stays full size. An 8px corner mark sits 4px inside each corner, fully on the fill, and steps 2px further inward on hover. The left rail stops above the buttons so its bottom tick does not sit under them.
 
-The hero still shows until `data-vimeo-video-id` on `.vimeo-bg` is a Vimeo number. `kiln.js` then loads the Vimeo player. No extra script tag is needed. Headings use `em` so they follow the scale. Nav, buttons, and body copy stay in px.
+The hero still shows until `data-vimeo-video-id` on `.vimeo-bg` is a Vimeo number. `kiln.js` then loads the Vimeo player. Smooth scroll is the [Osmo Lenis setup](https://www.osmo.supply/resource/lenis-smooth-scroll-setup), paired with ScrollTrigger. The orange copy in What Kiln is uses [Osmo gradient wave text](https://www.osmo.supply/resource/gradient-wave-text-on-scroll). Headings use `em` so they follow the scale. Nav, buttons, and body copy stay in px.

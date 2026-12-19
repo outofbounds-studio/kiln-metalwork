@@ -1,7 +1,8 @@
 /* Kiln site styles, linked from Webflow custom code.
    Layout, type sizes, and colour live on Designer classes so they stay editable.
-   This file keeps the two font stand-ins, the Osmo scaling system, and the
-   Osmo Vimeo background behaviour. Swap either family on its own line. */
+   This file keeps the two font stand-ins, the Osmo scaling system, the
+   Osmo Vimeo background behaviour, and the Osmo shutter behaviour.
+   Swap either family on its own line. */
 
 /* ------------------------- Browser Font Smoothing by Osmo [https://osmo.supply/] ----- */
 html,
@@ -361,4 +362,33 @@ html body .hero-dots.hero-dots-left {
   height: 552px;
   object-fit: none;
   object-position: left top;
+}
+
+/* ------------------------- Shutter Scroll Transition by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/resource/shutter-scroll-transition
+   Behaviour CSS as written. Colour stays on the Designer class. */
+
+.shutter-scroll-transition {
+  z-index: 10;
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0% 0%;
+}
+
+[data-shutter-scroll-panel] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+[data-shutter-scroll-row] {
+  height: 3em;
+  width: 100%;
+  background-color: currentColor;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+[data-shutter-scroll-transition][data-shutter-height="1.5em"] [data-shutter-scroll-row] {
+  height: 1.5em;
 }
