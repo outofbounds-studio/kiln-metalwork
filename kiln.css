@@ -516,8 +516,8 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
 }
 
 .glass-carousel__item::after {
-  background: radial-gradient(circle at var(--plate-x) var(--plate-y), #ff500b73, #ff500b29 42%, transparent 68%);
+  background: radial-gradient(circle at var(--plate-x) var(--plate-y), #ff500b73, #ff500b14 26%, transparent 48%);
   opacity: var(--plate-heat);
-  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 58%, #000 100%);
-  mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 58%, #000 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 86% at 50% 50%, transparent 78%, #000 100%);
+  mask-image: radial-gradient(ellipse 90% 86% at 50% 50%, transparent 78%, #000 100%);
 }

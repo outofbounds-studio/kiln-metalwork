@@ -637,7 +637,8 @@ document.addEventListener("DOMContentLoaded", () => {
    Three.js loads from the import inside the resource script. GSAP is already on the page.
    panelHeight follows the Present images: 320px in a 650px section. Glass constants stay as Osmo wrote them.
    Each slide is drawn as a frosted steel plate: blur, dark base tint, and grain.
-   The hovered plate heats from beneath: a subtle orange glow sits on the edge and follows the pointer. */
+   The hovered plate heats from beneath: a thin orange rim is brightest at the pointer and fades with distance.
+   The glass edge bend is slightly milder than the Osmo default. */
 async function initLiquidGlassCarousel() {
 
   const wrappers = document.querySelectorAll("[data-glass-carousel]");
@@ -665,7 +666,7 @@ async function initLiquidGlassCarousel() {
   const lensRimLine = 1; // the white outline, 0 removes it
   const lensNova = 0.1; // white bloom in the middle, 0 to 1
   const lensDispersion = 11; // how far red and blue split near the edge
-  const lensRimWave = 0.3; // how much the edge ripples
+  const lensRimWave = 0.22; // how much the edge ripples. Osmo default is 0.3; eased so the screen-edge bend is slightly milder
   const lensZoom = 0.4; // how much the glass magnifies, 0 is flat
   const lensVignette = 0; // darkens the corners of the section, 0 to 1
   const lensShimmer = true; // animates the ring
@@ -1031,10 +1032,10 @@ async function initLiquidGlassCarousel() {
         if (uHeat > 0.001) {
           vec2 p = vUv * size;
           float edgeDist = min(min(p.x, size.x - p.x), min(p.y, size.y - p.y));
-          float rim = 1.0 - smoothstep(0.0, 22.0, edgeDist);
+          float rim = 1.0 - smoothstep(0.0, 11.0, edgeDist);
           vec2 delta = (vUv - uHeatUv) * vec2(size.x / max(size.y, 1.0), 1.0);
-          float follow = exp(-dot(delta, delta) * 3.2);
-          float warm = uHeat * rim * (0.16 + 0.34 * follow);
+          float follow = exp(-dot(delta, delta) * 8.0);
+          float warm = uHeat * rim * (0.03 + 0.47 * follow);
           photo = mix(photo, uOrange, warm);
           photo += uOrange * warm * 0.12;
         }
