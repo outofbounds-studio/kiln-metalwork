@@ -646,18 +646,160 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function caretAt(x, y) {
+    if (document.caretPositionFromPoint) {
+      var pos = document.caretPositionFromPoint(x, y);
+      if (!pos) return null;
+      return { node: pos.offsetNode, offset: pos.offset };
+    }
+    if (document.caretRangeFromPoint) {
+      var range = document.caretRangeFromPoint(x, y);
+      if (!range) return null;
+      return { node: range.startContainer, offset: range.startOffset };
+    }
+    return null;
+  }
+
+  function initHoverScramble() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var hosts = document.querySelectorAll(".nav-link, .button-070");
+    if (!hosts.length) return;
+
+    var active = new Map();
+    var locked = new Map();
+    var originals = new WeakMap();
+    var timer = 0;
+    var chWidth = 0;
+
+    hosts.forEach(function (host) {
+      var label = (host.textContent || "").replace(/\s+/g, " ").trim();
+      if (label && !host.getAttribute("aria-label")) host.setAttribute("aria-label", label);
+    });
+
+    function lockWidth(node) {
+      var host = node.parentNode && node.parentNode.closest("button, a.button-070, a.btn");
+      if (!host || host.classList.contains("fullwidth")) return;
+      if (!locked.has(host)) {
+        locked.set(host, new Set());
+        host.style.width = host.getBoundingClientRect().width + "px";
+      }
+      locked.get(host).add(node);
+    }
+
+    function unlockWidth(node) {
+      locked.forEach(function (nodes, host) {
+        nodes.delete(node);
+        if (!nodes.size) {
+          host.style.width = "";
+          if (!host.getAttribute("style")) host.removeAttribute("style");
+          locked.delete(host);
+        }
+      });
+    }
+
+    function startChar(node, index) {
+      var entry = active.get(node);
+      if (!entry) {
+        entry = {};
+        active.set(node, entry);
+        lockWidth(node);
+      }
+      if (index in entry) return;
+      if (!originals.has(node)) originals.set(node, node.textContent);
+      var character = originals.get(node).charAt(index);
+      if (!character || !canScramble(character)) return;
+      entry[index] = {
+        start: Date.now(),
+        char: character,
+      };
+    }
+
+    function tick() {
+      active.forEach(function (entry, node) {
+        var chars = node.textContent.split("");
+        var moving = false;
+        Object.keys(entry).forEach(function (key) {
+          var item = entry[key];
+          var progress = (Date.now() - item.start) / DURATION;
+          if (progress >= 0.99) {
+            chars[key] = item.char;
+            delete entry[key];
+            return;
+          }
+          chars[key] = scrambleChar(item.char, progress);
+          moving = true;
+        });
+        if (moving || Object.keys(entry).length === 0) node.textContent = chars.join("");
+        if (!Object.keys(entry).length) {
+          active.delete(node);
+          unlockWidth(node);
+        }
+      });
+      if (active.size) timer = window.setTimeout(tick, TICK);
+      else timer = 0;
+    }
+
+    function onMove(event) {
+      var host = event.currentTarget;
+      var point = event.touches ? event.touches[0] : event;
+      if (!point) return;
+      if (!chWidth) {
+        var probe = document.createElement("span");
+        probe.textContent = "0";
+        probe.style.cssText = "position:absolute;visibility:hidden;font:inherit;";
+        host.appendChild(probe);
+        chWidth = probe.getBoundingClientRect().width || 8;
+        host.removeChild(probe);
+      }
+      var ch = chWidth;
+      var dx = 1;
+      var dy = 0;
+      for (var row = -dy; row <= dy; row++) {
+        for (var col = -dx; col <= dx; col++) {
+          var x = point.clientX + col * ch;
+          var y = point.clientY + row * ch * 2;
+          var caret = caretAt(x, y);
+          if (!caret) return;
+          var range = document.createRange();
+          range.setStart(caret.node, caret.offset);
+          range.setEnd(caret.node, caret.offset);
+          var rects = range.getClientRects();
+          if (!rects.length) break;
+          var box = rects[0];
+          if (x > box.left + ch * caret.offset) break;
+          var node = caret.node;
+          if (!node || node.nodeType !== Node.TEXT_NODE || !host.contains(node)) continue;
+          var chars = (node.textContent || "").split("");
+          if (caret.offset >= 0 && caret.offset < chars.length) startChar(node, caret.offset);
+        }
+      }
+      if (!timer && active.size) tick();
+    }
+
+    hosts.forEach(function (host) {
+      host.addEventListener("mousemove", onMove);
+      host.addEventListener("touchmove", onMove, { passive: true });
+    });
+  }
+
+  function startWrites() {
+    initAboutWrite();
+    initHoverScramble();
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(initAboutWrite);
+        document.fonts.ready.then(startWrites);
       } else {
-        initAboutWrite();
+        startWrites();
       }
     });
   } else if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(initAboutWrite);
+    document.fonts.ready.then(startWrites);
   } else {
-    initAboutWrite();
+    startWrites();
   }
 })();
 
