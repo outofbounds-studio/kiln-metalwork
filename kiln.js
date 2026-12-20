@@ -2105,8 +2105,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function initTabSystem() {
-    if (!window.gsap) return;
     document.querySelectorAll('[data-tabs="wrapper"]').forEach(function (wrapper) {
+      if (!window.gsap) {
+        var plainItems = wrapper.querySelectorAll('[data-tabs="content-item"]');
+        plainItems.forEach(function (item) {
+          item.addEventListener("click", function (event) {
+            event.preventDefault();
+            plainItems.forEach(function (other) { other.classList.remove("active"); });
+            item.classList.add("active");
+            var sideTitle = wrapper.querySelector(".process-side-title");
+            var sideBody = wrapper.querySelector(".process-side-body");
+            var detailTitle = item.querySelector(".process-detail-title");
+            var detailCopy = item.querySelector(".process-detail-copy");
+            if (sideTitle && detailTitle) sideTitle.textContent = detailTitle.textContent;
+            if (sideBody && detailCopy) sideBody.textContent = detailCopy.textContent;
+          });
+        });
+        return;
+      }
       var contentItems = wrapper.querySelectorAll('[data-tabs="content-item"]');
       var visualItems = wrapper.querySelectorAll('[data-tabs="visual-item"]');
       var autoplay = wrapper.dataset.tabsAutoplay === "true" && !reduced();
@@ -2131,8 +2147,17 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
 
+      function syncSide(incomingContent) {
+        var sideTitle = wrapper.querySelector(".process-side-title");
+        var sideBody = wrapper.querySelector(".process-side-body");
+        var detailTitle = incomingContent.querySelector(".process-detail-title");
+        var detailCopy = incomingContent.querySelector(".process-detail-copy");
+        if (sideTitle && detailTitle) sideTitle.textContent = detailTitle.textContent;
+        if (sideBody && detailCopy) sideBody.textContent = detailCopy.textContent;
+      }
+
       function switchTab(index) {
-        if (isAnimating || contentItems[index] === activeContent) return;
+        if (contentItems[index] === activeContent && !isAnimating) return;
         isAnimating = true;
         if (progressBarTween) progressBarTween.kill();
         var outgoingContent = activeContent;
@@ -2145,12 +2170,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (outgoingVisual) outgoingVisual.classList.remove("active");
         incomingContent.classList.add("active");
         if (incomingVisual) incomingVisual.classList.add("active");
-        var sideTitle = wrapper.querySelector(".process-side-title");
-        var sideBody = wrapper.querySelector(".process-side-body");
-        var detailTitle = incomingContent.querySelector(".process-detail-title");
-        var detailCopy = incomingContent.querySelector(".process-detail-copy");
-        if (sideTitle && detailTitle) sideTitle.textContent = detailTitle.textContent;
-        if (sideBody && detailCopy) sideBody.textContent = detailCopy.textContent;
+        syncSide(incomingContent);
 
         if (reduced()) {
           activeContent = incomingContent;
@@ -2185,7 +2205,6 @@ document.addEventListener("DOMContentLoaded", () => {
       contentItems.forEach(function (item, i) {
         item.addEventListener("click", function (event) {
           event.preventDefault();
-          if (item === activeContent) return;
           switchTab(i);
         });
       });
@@ -2227,6 +2246,7 @@ document.addEventListener("DOMContentLoaded", () => {
       var tileCount = tiles.length;
       if (tileCount < 2 || !list) return;
       var xMultiplier = 0.65;
+      var sideInset = 24;
       var backScale = 0.5;
       var backOpacity = 1;
       var backDarkness = 1;
@@ -2267,8 +2287,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       function renderDepth() {
-        var tileWidth = tiles[0].offsetWidth;
-        var radiusX = tileWidth * xMultiplier;
+        var card = tiles[0].querySelector(".depth-card") || tiles[0];
+        var tileWidth = card.offsetWidth || tiles[0].offsetWidth;
+        var radiusX = Math.max(tileWidth * xMultiplier, tileWidth * 1.05);
+        var fitWidth = Math.min(container.clientWidth || window.innerWidth, window.innerWidth);
+        var maxRadius = Math.max(0, (fitWidth - tileWidth) / 2 - sideInset);
+        if (window.innerWidth > 767 && maxRadius) radiusX = Math.min(radiusX, maxRadius);
         updateTileStatus();
         tiles.forEach(function (tile, index) {
           var relative = getRelativeIndex(index);
@@ -2399,7 +2423,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function initFormFields() {
     var placeholders = {
       "enquire-name": "Your name",
-      "enquire-email": "hello@kilnmetalwork.co.uk",
+      "enquire-email": "Your email",
       "enquire-phone": "Your phone number",
       "enquire-postcode": "Postcode",
       "enquire-message": "Hello Kiln,"
@@ -2590,6 +2614,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function initNavToggle() {
+    var bar = document.querySelector(".nav-bar");
+    var links = document.querySelector(".nav-links");
+    var toggle = document.querySelector(".nav-toggle");
+    if (!bar || !links || !toggle) return;
+    function setOpen(open) {
+      bar.classList.toggle("is-open", open);
+      links.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "Close" : "Menu";
+    }
+    toggle.addEventListener("click", function (event) {
+      event.preventDefault();
+      setOpen(!bar.classList.contains("is-open"));
+    });
+    links.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () { setOpen(false); });
+    });
+  }
+
   function markSisterLinks() {
     document.querySelectorAll(".what-we-do span, .what-we-do a").forEach(function (node) {
       if ((node.textContent || "").trim() === "Metal Staircase Co.") node.classList.add("msc-link");
@@ -2598,9 +2642,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function startRest() {
     markSisterLinks();
+    initNavToggle();
     initFormFields();
     initAccordionCSS();
     initAdvancedFormValidation();
+    if (!window.gsap) initTabSystem();
     whenGsap(function () {
       var jobs = [];
       if (!window.Observer) jobs.push(loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Observer.min.js"));

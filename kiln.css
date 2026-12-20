@@ -670,7 +670,8 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
 .depth-tiles .w-dyn-items {
   justify-content: center;
   align-items: center;
-  display: flex;
+  display: grid;
+  place-items: center;
   position: relative;
 }
 
@@ -702,6 +703,19 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.35, 1.5, 0.6, 1);
   transform: scale(1) rotate(0.001deg);
+}
+
+.depth-card__title,
+.depth-card__detail {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media screen and (max-width: 767px) {
+  .depth-card {
+    width: min(72vw, 18em);
+  }
 }
 
 [data-depth-tiles-item]:hover .depth-card,
