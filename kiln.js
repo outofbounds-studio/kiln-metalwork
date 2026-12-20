@@ -1434,7 +1434,6 @@ async function initLiquidGlassCarousel() {
       if (!snapped) return true;
       if (Math.abs(velocity) >= 0.05) return true;
       if (Math.abs(target - scroll) > 0.05) return true;
-      if (scrollEnergy > 0.01) return true;
       if (pointerInside) return true;
       if (heatBusy()) return true;
       return false;
@@ -1497,6 +1496,10 @@ async function initLiquidGlassCarousel() {
       const norm = Math.min(1, Math.abs(rawSpeed) / Math.max(1, shrinkMax));
       const k = norm > scrollEnergy ? shrinkAttack : shrinkDecay;
       scrollEnergy += (norm - scrollEnergy) * k;
+
+      if (snapped && !dragging && Math.abs(velocity) < 0.05 && Math.abs(target - scroll) <= 0.05 && !pointerInside && !heatBusy()) {
+        scrollEnergy = 0;
+      }
 
       layout();
       updateHeat();
