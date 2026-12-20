@@ -521,3 +521,279 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   -webkit-mask-image: radial-gradient(ellipse 90% 86% at 50% 50%, transparent 78%, #000 100%);
   mask-image: radial-gradient(ellipse 90% 86% at 50% 50%, transparent 78%, #000 100%);
 }
+
+/* Hover scramble keeps the host width. Labels stay in the HTML. */
+.nav-link,
+.button-070,
+.what-we-do-link,
+.about-support-strong,
+.what-we-do-note-name,
+.msc-link,
+.footer-link,
+.form-submit-btn {
+  white-space: nowrap;
+  align-self: flex-start;
+}
+
+.radiocheck-label {
+  display: none;
+}
+
+.about-support-strong,
+.what-we-do-note-name,
+.msc-link {
+  display: inline-block;
+}
+
+.process-step.active .process-num,
+.process-step.active .process-name {
+  color: #ff500b;
+}
+
+.process-visual-item {
+  visibility: hidden;
+}
+
+.process-visual-item.active {
+  visibility: visible;
+}
+
+.cta {
+  position: relative;
+  z-index: 1;
+}
+
+.footer-wrap {
+  z-index: 0;
+}
+
+.enquire-form-wrap {
+  overflow: hidden;
+}
+
+.button-070__text,
+.what-we-do-link {
+  display: inline-block;
+}
+
+/* 3D Cards Tornado by Osmo: https://www.osmo.supply/resource/3d-cards-tornado */
+.cards-tornado {
+  cursor: grab;
+  touch-action: none;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: clip;
+}
+
+.cards-tornado__collection,
+.cards-tornado__list,
+.cards-tornado .w-dyn-items {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.cards-tornado__list {
+  font-size: clamp(.5em, .75vw, 1.5em);
+  perspective: 75em;
+  transform-style: preserve-3d;
+}
+
+.cards-tornado__item,
+.cards-tornado .w-dyn-item {
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform, filter;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.msc-card {
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+  user-select: none;
+  background-color: #161616;
+  border-radius: 1em;
+  width: 18em;
+  position: relative;
+  overflow: hidden;
+}
+
+.msc-card__image {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.msc .button-070 {
+  pointer-events: auto;
+}
+
+.msc .cards-tornado {
+  height: 100%;
+}
+
+:is(.wf-design-mode, .wf-editor) [data-3d-tornado-list] {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  overflow: scroll;
+  max-width: 100vw;
+}
+
+:is(.wf-design-mode, .wf-editor) [data-3d-tornado-item],
+:is(.wf-design-mode, .wf-editor) .cards-tornado .w-dyn-item {
+  position: relative;
+  top: unset;
+  left: unset;
+  transform: unset;
+}
+
+/* Depth Tiles Infinite Loop by Osmo: https://www.osmo.supply/resource/depth-tiles-infinite-loop */
+.depth-tiles {
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 780px;
+  display: flex;
+  position: relative;
+  overflow: clip;
+}
+
+.depth-tiles__collection,
+.depth-tiles__list,
+.depth-tiles .w-dyn-items {
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  position: relative;
+}
+
+.depth-tiles__list,
+.depth-tiles .w-dyn-items {
+  place-items: center;
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+.depth-tiles__item,
+.depth-tiles .w-dyn-item {
+  will-change: transform, opacity, filter;
+  grid-area: 1 / 1;
+  justify-content: center;
+  align-items: center;
+  width: max-content;
+  height: max-content;
+  display: flex;
+}
+
+.depth-card {
+  aspect-ratio: 1;
+  color: #fff;
+  border-radius: 1.5em;
+  width: clamp(16em, 25vw, 32em);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.35, 1.5, 0.6, 1);
+  transform: scale(1) rotate(0.001deg);
+}
+
+[data-depth-tiles-item]:hover .depth-card,
+.depth-tiles .w-dyn-item:hover .depth-card {
+  transform: scale(0.95) rotate(0.001deg);
+}
+
+.depth-card__image {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.depth-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  width: 100%;
+  padding: 1.5em;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+:is(.wf-design-mode, .wf-editor) [data-depth-tiles-list] {
+  display: flex;
+  max-width: 100vw;
+  overflow: scroll;
+}
+
+/* Accordion CSS Animation by Osmo: https://www.osmo.supply/resource/accordion-css-animation */
+.accordion-css__item-bottom {
+  transition: grid-template-rows 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+  grid-template-rows: 0fr;
+  display: grid;
+  overflow: hidden;
+}
+
+[data-accordion-status="active"] .accordion-css__item-bottom {
+  grid-template-rows: 1fr;
+}
+
+.accordion-css__item-bottom-wrap {
+  overflow: hidden;
+}
+
+.accordion-css__item-icon {
+  transition: transform 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+  transform: rotate(180deg);
+}
+
+[data-accordion-status="active"] .accordion-css__item-icon {
+  transform: rotate(0.001deg);
+}
+
+/* Live form validation states from Osmo */
+[data-validate].is--error input,
+[data-validate].is--error textarea,
+[data-validate].is--error select {
+  border-color: #ff4c24;
+}
+
+[data-validate].is--error .form-field-icon.is--error,
+[data-validate].is--error .radiocheck-field-icon.is--error,
+[data-validate].is--success .form-field-icon.is--success {
+  opacity: 1;
+}
+
+.form-field-icon,
+.radiocheck-field-icon {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Footer parallax by Osmo: https://www.osmo.supply/resource/footer-parallax-effect */
+.footer-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.footer-wrap__dark {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sector-line {
+    transform: none;
+  }
+}
