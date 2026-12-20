@@ -500,12 +500,6 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   filter: blur(1.2px);
 }
 
-/* The CORS image sits in a Code Embed. display:contents keeps the photo
-   as the item's own child, so the 320px plate height still applies. */
-.glass-carousel__item > .w-embed {
-  display: contents;
-}
-
 .glass-carousel__item::before,
 .glass-carousel__item::after {
   content: "";
