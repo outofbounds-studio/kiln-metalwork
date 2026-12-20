@@ -903,28 +903,50 @@ async function initLiquidGlassCarousel() {
       return scaled;
     }
 
+    function imageReadable(image) {
+      try {
+        const probe = document.createElement("canvas");
+        probe.width = 1;
+        probe.height = 1;
+        const ctx = probe.getContext("2d");
+        ctx.drawImage(image, 0, 0, 1, 1);
+        ctx.getImageData(0, 0, 1, 1);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function useTexture(source, image) {
+      const tex = new THREE.Texture(fitToPanel(image));
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.anisotropy = maxAnisotropy;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      source.tex = tex;
+      measurePanel();
+      recomputeTotal();
+      if (!userInteracted) {
+        scroll = centerForIndex(0);
+        target = scroll;
+      }
+      wake();
+    }
+
     function adoptTexture(source) {
       const image = source.image;
       if (!image || !image.naturalWidth || !image.naturalHeight) return;
       source.aspect = image.naturalWidth / image.naturalHeight;
       measurePanel();
+      if (imageReadable(image)) {
+        useTexture(source, image);
+        return;
+      }
       const url = image.currentSrc || image.src;
       loader.load(url, (tex) => {
-        tex.image = fitToPanel(tex.image);
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.generateMipmaps = true;
-        tex.anisotropy = maxAnisotropy;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.needsUpdate = true;
-        source.tex = tex;
-        measurePanel();
-        recomputeTotal();
-        if (!userInteracted) {
-          scroll = centerForIndex(0);
-          target = scroll;
-        }
-        wake();
+        useTexture(source, tex.image);
       }, undefined, () => {
         console.warn("Glass Carousel: image failed to load", url);
       });
