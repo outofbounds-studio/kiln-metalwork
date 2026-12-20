@@ -638,11 +638,14 @@ document.addEventListener("DOMContentLoaded", () => {
    panelHeight follows the Present images: 320px in a 650px section. Glass constants stay as Osmo wrote them.
    Each slide is drawn as a frosted steel plate: blur, dark base tint, and grain.
    The hovered plate heats from beneath: a thin orange rim is brightest at the pointer and fades with distance.
-   The glass edge bend is slightly milder than the Osmo default. */
+   The glass edge bend is slightly milder than the Osmo default.
+   Three.js loads only when the carousel is near the viewport, after the hero has painted.
+   The canvas loop pauses when the carousel leaves, and the lens pass is skipped once the carousel is idle. */
 async function initLiquidGlassCarousel() {
 
   const wrappers = document.querySelectorAll("[data-glass-carousel]");
   if (!wrappers.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.min.js");
 
@@ -921,6 +924,7 @@ async function initLiquidGlassCarousel() {
           scroll = centerForIndex(0);
           target = scroll;
         }
+        wake();
       }, undefined, () => {
         console.warn("Glass Carousel: image failed to load", url);
       });
@@ -1379,18 +1383,91 @@ async function initLiquidGlassCarousel() {
       }
     }
 
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
-    el.addEventListener("pointerup", onPointerUp);
-    el.addEventListener("pointercancel", onPointerUp);
-    el.addEventListener("pointerenter", onEnter);
-    el.addEventListener("pointerleave", onLeave);
+    function onWheelWake(e) {
+      wake();
+      onWheel(e);
+    }
+    function onPointerDownWake(e) {
+      wake();
+      onPointerDown(e);
+    }
+    function onPointerMoveWake(e) {
+      wake();
+      onPointerMove(e);
+    }
+    function onPointerUpWake(e) {
+      onPointerUp(e);
+      wake();
+    }
+    function onEnterWake(e) {
+      onEnter(e);
+      wake();
+    }
+    function onLeaveWake() {
+      onLeave();
+      wake();
+    }
+
+    el.addEventListener("wheel", onWheelWake, { passive: false });
+    el.addEventListener("pointerdown", onPointerDownWake);
+    el.addEventListener("pointermove", onPointerMoveWake);
+    el.addEventListener("pointerup", onPointerUpWake);
+    el.addEventListener("pointercancel", onPointerUpWake);
+    el.addEventListener("pointerenter", onEnterWake);
+    el.addEventListener("pointerleave", onLeaveWake);
     el.addEventListener("click", onClick);
 
     let raf = 0;
+    let loopOn = false;
+    let inView = true;
+    let glassHeld = false;
+
+    function heatBusy() {
+      for (let i = 0; i < pool.length; i++) {
+        if (pool[i].heat > 0.001) return true;
+      }
+      return false;
+    }
+
+    function carouselBusy() {
+      if (dragging) return true;
+      if (!snapped) return true;
+      if (Math.abs(velocity) >= 0.05) return true;
+      if (Math.abs(target - scroll) > 0.05) return true;
+      if (scrollEnergy > 0.01) return true;
+      if (pointerInside) return true;
+      if (heatBusy()) return true;
+      return false;
+    }
+
+    function drawGlass() {
+      lensUniforms.uTime.value = performance.now() * 0.001;
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(lensScene, lensCam);
+      glassHeld = true;
+    }
+
+    function stopLoop() {
+      loopOn = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function wake() {
+      if (!inView || loopOn || !wrapper.isConnected) return;
+      loopOn = true;
+      glassHeld = false;
+      raf = requestAnimationFrame(tick);
+    }
+
     function tick() {
       if (!wrapper.isConnected) return destroy();
+      if (!inView) {
+        stopLoop();
+        return;
+      }
       if (!dragging) {
         target += velocity;
         velocity *= friction;
@@ -1425,12 +1502,13 @@ async function initLiquidGlassCarousel() {
       updateHeat();
       refreshHover();
 
-      lensUniforms.uTime.value = performance.now() * 0.001;
+      const busy = carouselBusy();
+      if (busy || !glassHeld) drawGlass();
 
-      renderer.setRenderTarget(rt);
-      renderer.render(scene, camera);
-      renderer.setRenderTarget(null);
-      renderer.render(lensScene, lensCam);
+      if (!busy && glassHeld) {
+        stopLoop();
+        return;
+      }
 
       raf = requestAnimationFrame(tick);
     }
@@ -1451,27 +1529,43 @@ async function initLiquidGlassCarousel() {
       lensUniforms.uRes.value.set(bufferW(), bufferH());
       narrow = W < narrowBreakpoint;
       applyLook();
+      wake();
     }
 
     const resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(mount);
 
+    const viewObserver = new IntersectionObserver((entries) => {
+      inView = entries.some((entry) => entry.isIntersecting);
+      if (inView) wake();
+      else stopLoop();
+    }, { rootMargin: "160px 0px" });
+    viewObserver.observe(wrapper);
+
+    function onVisibility() {
+      if (document.hidden) stopLoop();
+      else if (inView) wake();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
     wrapper.setAttribute("data-glass-carousel", "canvas");
     bindTextures();
     showActive(0);
-    tick();
+    wake();
 
     return {
       destroy() {
-        cancelAnimationFrame(raf);
+        stopLoop();
         resizeObserver.disconnect();
-        el.removeEventListener("wheel", onWheel);
-        el.removeEventListener("pointerdown", onPointerDown);
-        el.removeEventListener("pointermove", onPointerMove);
-        el.removeEventListener("pointerup", onPointerUp);
-        el.removeEventListener("pointercancel", onPointerUp);
-        el.removeEventListener("pointerenter", onEnter);
-        el.removeEventListener("pointerleave", onLeave);
+        viewObserver.disconnect();
+        document.removeEventListener("visibilitychange", onVisibility);
+        el.removeEventListener("wheel", onWheelWake);
+        el.removeEventListener("pointerdown", onPointerDownWake);
+        el.removeEventListener("pointermove", onPointerMoveWake);
+        el.removeEventListener("pointerup", onPointerUpWake);
+        el.removeEventListener("pointercancel", onPointerUpWake);
+        el.removeEventListener("pointerenter", onEnterWake);
+        el.removeEventListener("pointerleave", onLeaveWake);
         el.removeEventListener("click", onClick);
         renderer.dispose();
         rt.dispose();
@@ -1536,8 +1630,36 @@ function initPlateHeatFallback() {
   });
 }
 
-// Initialize Liquid Glass Carousel
+function whenHeroPainted(callback) {
+  const start = () => {
+    requestAnimationFrame(() => requestAnimationFrame(callback));
+  };
+  const afterLoad = () => {
+    const hero = document.querySelector(".hero-photo, .vimeo-bg__placeholder");
+    if (hero && !hero.complete) hero.addEventListener("load", start, { once: true });
+    else start();
+  };
+  if (document.readyState === "complete") afterLoad();
+  else window.addEventListener("load", afterLoad, { once: true });
+}
+
+function startCarouselWhenNear() {
+  const wrappers = document.querySelectorAll("[data-glass-carousel]");
+  if (!wrappers.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  let started = false;
+  const observer = new IntersectionObserver((entries) => {
+    if (started || !entries.some((entry) => entry.isIntersecting)) return;
+    started = true;
+    observer.disconnect();
+    initLiquidGlassCarousel();
+  }, { rootMargin: "480px 0px" });
+  wrappers.forEach((wrapper) => observer.observe(wrapper));
+}
+
+// Initialize Liquid Glass Carousel after the hero has painted, and only as the carousel approaches.
 document.addEventListener("DOMContentLoaded", () => {
-  initLiquidGlassCarousel();
   initPlateHeatFallback();
+  whenHeroPainted(startCarouselWhenNear);
 });
