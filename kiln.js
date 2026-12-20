@@ -113,7 +113,7 @@ lenis.on("scroll", ScrollTrigger.update);
 gsap.ticker.add((time) => {
   lenis.raf(time * 1000);
 });
-gsap.ticker.lagSmoothing(0);
+gsap.ticker.lagSmoothing(500, 33);
 
 /* Shutter Scroll Transition.
    https://www.osmo.supply/resource/shutter-scroll-transition */
