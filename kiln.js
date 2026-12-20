@@ -464,9 +464,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function placeCorners(link, chars) {
-    var visible = Array.prototype.filter.call(chars, function (span) {
-      return !span.classList.contains("is-pending");
-    });
+    var visible = [];
+    for (var i = 0; i < chars.length; i++) {
+      if (!chars[i].classList.contains("is-pending")) visible.push(chars[i]);
+    }
     if (!visible.length) return;
     var linkRect = link.getBoundingClientRect();
     var style = window.getComputedStyle(link);
@@ -474,30 +475,32 @@ document.addEventListener("DOMContentLoaded", () => {
     var padRight = parseFloat(style.paddingRight) || 0;
     var padBottom = parseFloat(style.paddingBottom) || 0;
     var padLeft = parseFloat(style.paddingLeft) || 0;
+    var rects = new Array(visible.length);
+    for (var r = 0; r < visible.length; r++) rects[r] = visible[r].getBoundingClientRect();
     var left = Infinity;
     var top = Infinity;
     var right = -Infinity;
     var bottom = -Infinity;
-    visible.forEach(function (span) {
-      var rect = span.getBoundingClientRect();
-      if (!rect.width && !rect.height) return;
+    for (var n = 0; n < rects.length; n++) {
+      var rect = rects[n];
+      if (!rect.width && !rect.height) continue;
       left = Math.min(left, rect.left);
       top = Math.min(top, rect.top);
       right = Math.max(right, rect.right);
       bottom = Math.max(bottom, rect.bottom);
-    });
+    }
     if (!isFinite(left)) return;
     var frameLeft = left - linkRect.left - padLeft;
     var frameTop = top - linkRect.top - padTop;
     var frameRight = linkRect.right - right - padRight;
     var frameBottom = linkRect.bottom - bottom - padBottom;
     var corners = link.querySelectorAll(".about-corner");
-    corners.forEach(function (corner) {
-      corner.style.top = "auto";
-      corner.style.right = "auto";
-      corner.style.bottom = "auto";
-      corner.style.left = "auto";
-    });
+    for (var c = 0; c < corners.length; c++) {
+      corners[c].style.top = "auto";
+      corners[c].style.right = "auto";
+      corners[c].style.bottom = "auto";
+      corners[c].style.left = "auto";
+    }
     var tl = link.querySelector(".about-corner-tl");
     var tr = link.querySelector(".about-corner-tr");
     var bl = link.querySelector(".about-corner-bl");
@@ -518,6 +521,14 @@ document.addEventListener("DOMContentLoaded", () => {
       br.style.bottom = frameBottom + "px";
       br.style.right = frameRight + "px";
     }
+  }
+
+  function visibleCharCount(chars) {
+    var count = 0;
+    for (var i = 0; i < chars.length; i++) {
+      if (!chars[i].classList.contains("is-pending")) count += 1;
+    }
+    return count;
   }
 
   function clearCorners(link) {
@@ -553,13 +564,29 @@ document.addEventListener("DOMContentLoaded", () => {
       var active = [];
       var next = 0;
       var opened = 0;
+      var cornerFrame = 0;
+      var cornerForce = false;
+      var lastVisibleCount = -1;
+
+      function scheduleCorners(force) {
+        if (force) cornerForce = true;
+        if (cornerFrame) return;
+        cornerFrame = window.requestAnimationFrame(function () {
+          cornerFrame = 0;
+          var count = visibleCharCount(chars);
+          if (!cornerForce && count === lastVisibleCount) return;
+          cornerForce = false;
+          lastVisibleCount = count;
+          placeCorners(link, chars);
+        });
+      }
 
       function reveal(span) {
         span.classList.remove("is-pending");
         if (canScramble(span.dataset.char)) {
           active.push({ span: span, start: Date.now() });
         }
-        placeCorners(link, chars);
+        scheduleCorners(false);
       }
 
       while (next < chars.length && opened < OPENING) {
@@ -587,9 +614,10 @@ document.addEventListener("DOMContentLoaded", () => {
           item.span.textContent = scrambleChar(item.span.dataset.char, progress);
           return true;
         });
-        placeCorners(link, chars);
+        scheduleCorners(true);
         if (next >= chars.length && !active.length) {
           window.clearInterval(ticker);
+          if (cornerFrame) window.cancelAnimationFrame(cornerFrame);
           paragraph.setAttribute("data-kiln-write", "done");
           restoreParagraph(paragraph, original);
           clearCorners(link);
@@ -640,7 +668,8 @@ document.addEventListener("DOMContentLoaded", () => {
    The hovered plate heats from beneath: a thin orange rim is brightest at the pointer and fades with distance.
    The glass edge bend is slightly milder than the Osmo default.
    Three.js loads only when the carousel is near the viewport, after the hero has painted.
-   The canvas loop pauses when the carousel leaves, and the lens pass is skipped once the carousel is idle. */
+   The canvas loop pauses when the carousel leaves, and the lens pass is skipped once the carousel is idle.
+   Canvas bounds are cached between frames. Lens samples drop only when the machine cannot hold frame time. */
 async function initLiquidGlassCarousel() {
 
   const wrappers = document.querySelectorAll("[data-glass-carousel]");
@@ -1221,10 +1250,18 @@ async function initLiquidGlassCarousel() {
     const el = mount;
     wrapper.setAttribute("data-glass-carousel-wheel", wheel);
 
-    function rectOf(px, py) {
+    let canvasLeft = 0;
+    let canvasTop = 0;
+    function cacheCanvasBounds() {
       const bounds = el.getBoundingClientRect();
-      const x = px - bounds.left;
-      const y = py - bounds.top;
+      canvasLeft = bounds.left;
+      canvasTop = bounds.top;
+    }
+    cacheCanvasBounds();
+
+    function rectOf(px, py) {
+      const x = px - canvasLeft;
+      const y = py - canvasTop;
       for (let i = 0; i < panelRects.length; i++) {
         const r = panelRects[i];
         if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return r;
@@ -1287,6 +1324,7 @@ async function initLiquidGlassCarousel() {
       dragLastX = e.clientX;
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
+      cacheCanvasBounds();
       dragDist = 0;
       dragVel = 0;
       dragMoveT = performance.now();
@@ -1313,6 +1351,7 @@ async function initLiquidGlassCarousel() {
       lastPointerY = e.clientY;
       lastPointerType = e.pointerType || "mouse";
       pointerInside = true;
+      cacheCanvasBounds();
       if (e.pointerType !== "mouse") return;
       setHover(rectOf(e.clientX, e.clientY) !== null);
     }
@@ -1339,6 +1378,7 @@ async function initLiquidGlassCarousel() {
     function onEnter(e) {
       pointerInside = true;
       lastPointerType = e.pointerType || "mouse";
+      cacheCanvasBounds();
     }
 
     function onLeave() {
@@ -1351,14 +1391,13 @@ async function initLiquidGlassCarousel() {
       if (pointerInside && lastPointerType === "mouse" && Number.isFinite(lastPointerX)) {
         hit = rectOf(lastPointerX, lastPointerY);
       }
-      const bounds = el.getBoundingClientRect();
       pool.forEach((p, poolIdx) => {
         const on = hit && hit.poolIdx === poolIdx;
         p.heat += ((on ? 1 : 0) - p.heat) * 0.14;
         p.mat.uniforms.uHeat.value = p.heat;
         if (!on || !hit) return;
-        const x = lastPointerX - bounds.left;
-        const y = lastPointerY - bounds.top;
+        const x = lastPointerX - canvasLeft;
+        const y = lastPointerY - canvasTop;
         const u = (x - hit.left) / Math.max(1, hit.right - hit.left);
         const v = 1 - (y - hit.top) / Math.max(1, hit.bottom - hit.top);
         p.mat.uniforms.uHeatUv.value.set(u, v);
@@ -1370,6 +1409,7 @@ async function initLiquidGlassCarousel() {
         suppressClick = false;
         return;
       }
+      cacheCanvasBounds();
       const hit = rectOf(e.clientX, e.clientY);
       if (!hit) return;
       if (centeredPanel && hit.poolIdx === centeredPanel.poolIdx) {
@@ -1443,6 +1483,9 @@ async function initLiquidGlassCarousel() {
     let loopOn = false;
     let inView = true;
     let glassHeld = false;
+    let lensSampleCount = lensSamples;
+    let slowFrames = 0;
+    let lastFrameAt = 0;
 
     function heatBusy() {
       for (let i = 0; i < pool.length; i++) {
@@ -1530,6 +1573,18 @@ async function initLiquidGlassCarousel() {
       const busy = carouselBusy();
       if (busy || !glassHeld) drawGlass();
 
+      const now = performance.now();
+      if (lastFrameAt) {
+        const frameMs = now - lastFrameAt;
+        if (frameMs > 24) slowFrames += 1;
+        else if (frameMs < 18) slowFrames = Math.max(0, slowFrames - 1);
+        if (slowFrames > 6 && lensSampleCount > 8) {
+          lensSampleCount = 8;
+          lensUniforms.uSamples.value = lensSampleCount;
+        }
+      }
+      lastFrameAt = now;
+
       if (!busy && glassHeld) {
         stopLoop();
         return;
@@ -1554,8 +1609,14 @@ async function initLiquidGlassCarousel() {
       lensUniforms.uRes.value.set(bufferW(), bufferH());
       narrow = W < narrowBreakpoint;
       applyLook();
+      cacheCanvasBounds();
       wake();
     }
+
+    function onScrollBounds() {
+      cacheCanvasBounds();
+    }
+    window.addEventListener("scroll", onScrollBounds, { passive: true });
 
     const resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(mount);
@@ -1584,6 +1645,7 @@ async function initLiquidGlassCarousel() {
         resizeObserver.disconnect();
         viewObserver.disconnect();
         document.removeEventListener("visibilitychange", onVisibility);
+        window.removeEventListener("scroll", onScrollBounds);
         el.removeEventListener("wheel", onWheelWake);
         el.removeEventListener("pointerdown", onPointerDownWake);
         el.removeEventListener("pointermove", onPointerMoveWake);
