@@ -687,6 +687,14 @@ document.addEventListener("DOMContentLoaded", () => {
         host.style.minWidth = width + "px";
         host.style.maxWidth = width + "px";
         host.style.boxSizing = "border-box";
+        var label = host.querySelector(".button-070__text");
+        if (label) {
+          var labelWidth = label.getBoundingClientRect().width;
+          label.style.width = labelWidth + "px";
+          label.style.minWidth = labelWidth + "px";
+          label.style.maxWidth = labelWidth + "px";
+          label.style.boxSizing = "border-box";
+        }
       }
       locked.get(host).add(node);
     }
@@ -700,6 +708,14 @@ document.addEventListener("DOMContentLoaded", () => {
           host.style.maxWidth = "";
           host.style.boxSizing = "";
           if (!host.getAttribute("style")) host.removeAttribute("style");
+          var label = host.querySelector(".button-070__text");
+          if (label) {
+            label.style.width = "";
+            label.style.minWidth = "";
+            label.style.maxWidth = "";
+            label.style.boxSizing = "";
+            if (!label.getAttribute("style")) label.removeAttribute("style");
+          }
           locked.delete(host);
         }
       });
@@ -2246,7 +2262,6 @@ document.addEventListener("DOMContentLoaded", () => {
       var tileCount = tiles.length;
       if (tileCount < 2 || !list) return;
       var xMultiplier = 0.65;
-      var sideInset = 24;
       var backScale = 0.5;
       var backOpacity = 1;
       var backDarkness = 1;
@@ -2289,24 +2304,25 @@ document.addEventListener("DOMContentLoaded", () => {
       function renderDepth() {
         var card = tiles[0].querySelector(".depth-card") || tiles[0];
         var tileWidth = card.offsetWidth || tiles[0].offsetWidth;
-        var radiusX = Math.max(tileWidth * xMultiplier, tileWidth * 1.05);
-        var fitWidth = Math.min(container.clientWidth || window.innerWidth, window.innerWidth);
-        var maxRadius = Math.max(0, (fitWidth - tileWidth) / 2 - sideInset);
-        if (window.innerWidth > 767 && maxRadius) radiusX = Math.min(radiusX, maxRadius);
+        var radiusX = tileWidth * xMultiplier;
         updateTileStatus();
         tiles.forEach(function (tile, index) {
           var relative = getRelativeIndex(index);
           var angle = (relative / 2) * Math.PI;
           var orbitX = Math.sin(angle) * radiusX;
           var orbitDepth = (Math.cos(angle) + 1) / 2;
+          var depthIndex = Math.round(gsap.utils.interpolate(1, 1000, orbitDepth));
           gsap.set(tile, {
             x: relative <= -2 || relative >= 2 ? 0 : orbitX,
             scale: gsap.utils.interpolate(backScale, 1, orbitDepth),
             opacity: gsap.utils.interpolate(backOpacity, 1, orbitDepth),
             rotateY: Math.sin(angle) * -sideRotateY,
             filter: "brightness(" + gsap.utils.interpolate(backDarkness, 1, orbitDepth) + ")",
-            zIndex: Math.round(gsap.utils.interpolate(1, 1000, orbitDepth))
+            zIndex: depthIndex
           });
+          if (tile.parentElement && tile.parentElement.classList.contains("w-dyn-item")) {
+            tile.parentElement.style.zIndex = String(depthIndex);
+          }
         });
       }
 
@@ -2423,14 +2439,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function initFormFields() {
     var placeholders = {
       "enquire-name": "Your name",
-      "enquire-email": "Your email",
+      "enquire-email": "hello@kilnmetalwork.co.uk",
       "enquire-phone": "Your phone number",
       "enquire-postcode": "Postcode",
       "enquire-message": "Hello Kiln,"
     };
     Object.keys(placeholders).forEach(function (id) {
       var field = document.getElementById(id);
-      if (field && !field.getAttribute("placeholder")) field.setAttribute("placeholder", placeholders[id]);
+      if (!field) return;
+      var current = field.getAttribute("placeholder") || "";
+      if (!current || current === "Your email" || current === "Hello Kiln.") field.setAttribute("placeholder", placeholders[id]);
     });
 
     function fillSelect(id, options) {
@@ -2606,10 +2624,25 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-footer-parallax]").forEach(function (el) {
       var inner = el.querySelector("[data-footer-parallax-inner]");
       if (!inner) return;
-      gsap.fromTo(inner, { yPercent: -25 }, {
+      function startShift() {
+        var room = parseFloat(window.getComputedStyle(inner).paddingTop) || 0;
+        var height = inner.offsetHeight || 1;
+        return -Math.min(25, (room / height) * 100);
+      }
+      gsap.fromTo(inner, { yPercent: startShift }, {
         yPercent: 0,
         ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "top top", scrub: true }
+        scrollTrigger: {
+          trigger: el,
+          start: "clamp(top bottom)",
+          end: function () {
+            var header = document.querySelector(".site-header");
+            var headerBottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
+            return "clamp(top " + headerBottom + "px)";
+          },
+          scrub: true,
+          invalidateOnRefresh: true
+        }
       });
     });
   }
