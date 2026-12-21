@@ -2627,7 +2627,7 @@ document.addEventListener("DOMContentLoaded", () => {
       gsap.fromTo(inner, { yPercent: -25 }, {
         yPercent: 0,
         ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "top top", scrub: true }
+        scrollTrigger: { trigger: el, start: "clamp(top bottom)", end: "clamp(top top)", scrub: true }
       });
     });
   }
