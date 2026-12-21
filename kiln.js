@@ -2311,14 +2311,18 @@ document.addEventListener("DOMContentLoaded", () => {
           var angle = (relative / 2) * Math.PI;
           var orbitX = Math.sin(angle) * radiusX;
           var orbitDepth = (Math.cos(angle) + 1) / 2;
+          var depthIndex = Math.round(gsap.utils.interpolate(1, 1000, orbitDepth));
           gsap.set(tile, {
             x: relative <= -2 || relative >= 2 ? 0 : orbitX,
             scale: gsap.utils.interpolate(backScale, 1, orbitDepth),
             opacity: gsap.utils.interpolate(backOpacity, 1, orbitDepth),
             rotateY: Math.sin(angle) * -sideRotateY,
             filter: "brightness(" + gsap.utils.interpolate(backDarkness, 1, orbitDepth) + ")",
-            zIndex: Math.round(gsap.utils.interpolate(1, 1000, orbitDepth))
+            zIndex: depthIndex
           });
+          if (tile.parentElement && tile.parentElement.classList.contains("w-dyn-item")) {
+            tile.parentElement.style.zIndex = String(depthIndex);
+          }
         });
       }
 

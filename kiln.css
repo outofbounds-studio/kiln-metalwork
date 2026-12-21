@@ -698,6 +698,7 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   width: max-content;
   height: max-content;
   display: flex;
+  position: relative;
 }
 
 .depth-card {
