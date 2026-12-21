@@ -663,7 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function initHoverScramble() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    var hosts = document.querySelectorAll(".nav-link, .button-070");
+    var hosts = document.querySelectorAll(".nav-link, .button-070, .what-we-do-link, .what-we-do-note-name, .about-support-strong, .msc-link, .footer-link, .form-submit-btn");
     if (!hosts.length) return;
 
     var active = new Map();
@@ -678,11 +678,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function lockWidth(node) {
-      var host = node.parentNode && node.parentNode.closest("button, a.button-070, a.btn");
+      var host = node.parentNode && node.parentNode.closest(".nav-link, .button-070, .what-we-do-link, .what-we-do-note-name, .about-support-strong, .msc-link, .footer-link, .form-submit-btn, button, a.btn");
       if (!host || host.classList.contains("fullwidth")) return;
       if (!locked.has(host)) {
         locked.set(host, new Set());
-        host.style.width = host.getBoundingClientRect().width + "px";
+        var width = host.getBoundingClientRect().width;
+        host.style.width = width + "px";
+        host.style.minWidth = width + "px";
+        host.style.maxWidth = width + "px";
+        host.style.boxSizing = "border-box";
       }
       locked.get(host).add(node);
     }
@@ -692,6 +696,9 @@ document.addEventListener("DOMContentLoaded", () => {
         nodes.delete(node);
         if (!nodes.size) {
           host.style.width = "";
+          host.style.minWidth = "";
+          host.style.maxWidth = "";
+          host.style.boxSizing = "";
           if (!host.getAttribute("style")) host.removeAttribute("style");
           locked.delete(host);
         }
@@ -1892,3 +1899,770 @@ document.addEventListener("DOMContentLoaded", () => {
   initPlateHeatFallback();
   whenHeroPainted(startCarouselWhenNear);
 });
+
+/* Remaining home sections. Osmo resources stay as close as the Present layout allows. */
+(function () {
+  function reduced() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      if (document.querySelector('script[src="' + src + '"]')) {
+        resolve();
+        return;
+      }
+      var script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  function whenGsap(callback) {
+    if (window.gsap && window.ScrollTrigger) {
+      callback();
+      return;
+    }
+    var tries = 0;
+    var timer = window.setInterval(function () {
+      tries += 1;
+      if (window.gsap && window.ScrollTrigger) {
+        window.clearInterval(timer);
+        callback();
+      } else if (tries > 40) {
+        window.clearInterval(timer);
+      }
+    }, 50);
+  }
+
+  function init3DCardsTornado() {
+    if (!window.gsap || !window.Observer || !window.ScrollTrigger) return;
+    gsap.registerPlugin(Observer, ScrollTrigger);
+    var containers = gsap.utils.toArray("[data-3d-tornado-init]");
+    var rotationAngle = 30;
+    var cardYSpacing = 0.3;
+    var edgeOffset = 2;
+    var orbitDepth = 35;
+    var autoSpeed = 0.00325;
+    var scrollSpeed = 0.015;
+    var dragMultiplier = 5;
+    var scrollEase = 0.1;
+    var maxSpeed = 0.2;
+    var edgeScale = 0.5;
+    var edgeEase = gsap.parseEase("power2.inOut");
+    var minScale = 1;
+    var backDarkness = 0.75;
+    var backBlur = 0.5;
+
+    containers.forEach(function (container) {
+      var lists = container.querySelectorAll("[data-3d-tornado-list]");
+      var list = lists[lists.length - 1];
+      if (!list) return;
+      var originals = gsap.utils.toArray(".cards-tornado__item", list);
+      if (!originals.length) originals = gsap.utils.toArray("[data-3d-tornado-item]", list);
+      if (!originals.length) {
+        originals = gsap.utils.toArray(".w-dyn-item", list);
+        originals.forEach(function (item) { item.setAttribute("data-3d-tornado-item", ""); });
+      }
+      var originalCards = originals.map(function (card) { return card.cloneNode(true); });
+      if (!originalCards.length) return;
+
+      var inputObserver;
+      var resizeTimer;
+      var state = { amount: 0, progress: 0, velocity: autoSpeed, direction: 1, cardHeight: 0, cardGap: 0, em: 16, isActive: false, cards: [] };
+
+      function getCardAmount() {
+        var containerHalfHeight = container.offsetHeight * 0.5;
+        var edgeOffsetDistance = state.cardHeight * edgeOffset;
+        var fadeDistance = state.cardHeight * edgeScale;
+        var neededDistance = containerHalfHeight + edgeOffsetDistance + fadeDistance;
+        var cardsPerSide = Math.ceil(neededDistance / state.cardGap) + 1;
+        var neededAmount = cardsPerSide * 2 + 1;
+        var batchCount = Math.ceil(neededAmount / originalCards.length);
+        return originalCards.length * batchCount;
+      }
+
+      function buildCards() {
+        list.innerHTML = "";
+        var measureCard = originalCards[0].cloneNode(true);
+        list.appendChild(measureCard);
+        state.cardHeight = measureCard.offsetHeight || 280;
+        state.cardGap = state.cardHeight * cardYSpacing;
+        state.em = parseFloat(getComputedStyle(measureCard).fontSize) || 16;
+        state.amount = getCardAmount();
+        list.innerHTML = "";
+        for (var i = 0; i < state.amount; i++) {
+          var card = originalCards[i % originalCards.length].cloneNode(true);
+          card.dataset.index = i;
+          list.appendChild(card);
+        }
+        state.cards = gsap.utils.toArray("[data-3d-tornado-item]", list);
+      }
+
+      function getEdgeScale(y) {
+        var containerHalfHeight = container.offsetHeight * 0.5;
+        var edgeOffsetDistance = state.cardHeight * edgeOffset;
+        var fadeDistance = state.cardHeight * edgeScale;
+        var distanceFromCenter = Math.abs(y);
+        var fadeStart = containerHalfHeight + edgeOffsetDistance;
+        var progress = gsap.utils.clamp(0, 1, (fadeStart - distanceFromCenter) / fadeDistance);
+        return edgeEase(progress);
+      }
+
+      function render() {
+        var radius = orbitDepth * state.em;
+        state.cards.forEach(function (card) {
+          var startIndex = parseFloat(card.dataset.index);
+          var loopIndex = ((startIndex + state.progress) % state.amount + state.amount) % state.amount;
+          var index = loopIndex > state.amount * 0.5 ? loopIndex - state.amount : loopIndex;
+          var angleDeg = index * rotationAngle;
+          var angleRad = angleDeg * Math.PI / 180;
+          var center = 1 - Math.min(Math.abs(index) / (state.amount * 0.5), 1);
+          var y = index * state.cardGap;
+          var baseScale = minScale + center * (1 - minScale);
+          var scale = baseScale * getEdgeScale(y);
+          var backAmount = gsap.utils.clamp(0, 1, (1 - Math.cos(angleRad)) * 0.5);
+          gsap.set(card, {
+            xPercent: -50,
+            yPercent: -50,
+            x: Math.sin(angleRad) * radius,
+            y: y,
+            z: (Math.cos(angleRad) - 1) * radius,
+            rotateY: angleDeg,
+            scale: scale,
+            filter: "brightness(" + (1 - backAmount * backDarkness) + ") blur(" + (backAmount * backBlur) + "em)",
+            autoAlpha: 1,
+            zIndex: Math.round(center * 1000)
+          });
+        });
+      }
+
+      function tick() {
+        if (!state.isActive) return;
+        var targetVelocity = autoSpeed * state.direction;
+        state.velocity = gsap.utils.interpolate(state.velocity, targetVelocity, scrollEase);
+        state.progress += state.velocity;
+        render();
+      }
+
+      function handleInput(self) {
+        if (!state.isActive) return;
+        var delta = self.event.type === "wheel" ? self.deltaY : Math.abs(self.deltaX) > Math.abs(self.deltaY) ? self.deltaX * dragMultiplier : self.deltaY * dragMultiplier;
+        if (!delta) return;
+        state.direction = delta > 0 ? 1 : -1;
+        state.velocity += delta * scrollSpeed / 100;
+        state.velocity = gsap.utils.clamp(-maxSpeed, maxSpeed, state.velocity);
+      }
+
+      function setActive(isActive) {
+        state.isActive = isActive && !reduced();
+        if (!inputObserver) return;
+        if (state.isActive) inputObserver.enable();
+        else inputObserver.disable();
+      }
+
+      function rebuild() {
+        buildCards();
+        render();
+      }
+
+      if (reduced()) {
+        list.style.display = "flex";
+        list.style.gap = "1em";
+        list.style.overflow = "auto";
+        return;
+      }
+
+      rebuild();
+      inputObserver = Observer.create({
+        target: window,
+        type: "wheel,touch,pointer",
+        preventDefault: false,
+        lockAxis: true,
+        onChange: handleInput
+      });
+      ScrollTrigger.create({
+        trigger: container,
+        start: "top bottom",
+        end: "bottom top",
+        onEnter: function () { setActive(true); },
+        onEnterBack: function () { setActive(true); },
+        onLeave: function () { setActive(false); },
+        onLeaveBack: function () { setActive(false); }
+      });
+      setActive(ScrollTrigger.isInViewport(container));
+      gsap.ticker.add(tick);
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          rebuild();
+          ScrollTrigger.refresh();
+        }, 150);
+      });
+    });
+  }
+
+  function initTabSystem() {
+    document.querySelectorAll('[data-tabs="wrapper"]').forEach(function (wrapper) {
+      if (!window.gsap) {
+        var plainItems = wrapper.querySelectorAll('[data-tabs="content-item"]');
+        plainItems.forEach(function (item) {
+          item.addEventListener("click", function (event) {
+            event.preventDefault();
+            plainItems.forEach(function (other) { other.classList.remove("active"); });
+            item.classList.add("active");
+            var sideTitle = wrapper.querySelector(".process-side-title");
+            var sideBody = wrapper.querySelector(".process-side-body");
+            var detailTitle = item.querySelector(".process-detail-title");
+            var detailCopy = item.querySelector(".process-detail-copy");
+            if (sideTitle && detailTitle) sideTitle.textContent = detailTitle.textContent;
+            if (sideBody && detailCopy) sideBody.textContent = detailCopy.textContent;
+          });
+        });
+        return;
+      }
+      var contentItems = wrapper.querySelectorAll('[data-tabs="content-item"]');
+      var visualItems = wrapper.querySelectorAll('[data-tabs="visual-item"]');
+      var autoplay = wrapper.dataset.tabsAutoplay === "true" && !reduced();
+      var autoplayDuration = parseInt(wrapper.dataset.tabsAutoplayDuration, 10) || 5000;
+      var activeContent = null;
+      var activeVisual = null;
+      var isAnimating = false;
+      var progressBarTween = null;
+
+      function startProgressBar(index) {
+        if (progressBarTween) progressBarTween.kill();
+        var bar = contentItems[index].querySelector('[data-tabs="item-progress"]');
+        if (!bar) return;
+        gsap.set(bar, { scaleX: 0, transformOrigin: "left center" });
+        progressBarTween = gsap.to(bar, {
+          scaleX: 1,
+          duration: autoplayDuration / 1000,
+          ease: "power1.inOut",
+          onComplete: function () {
+            if (!isAnimating) switchTab((index + 1) % contentItems.length);
+          }
+        });
+      }
+
+      function syncSide(incomingContent) {
+        var sideTitle = wrapper.querySelector(".process-side-title");
+        var sideBody = wrapper.querySelector(".process-side-body");
+        var detailTitle = incomingContent.querySelector(".process-detail-title");
+        var detailCopy = incomingContent.querySelector(".process-detail-copy");
+        if (sideTitle && detailTitle) sideTitle.textContent = detailTitle.textContent;
+        if (sideBody && detailCopy) sideBody.textContent = detailCopy.textContent;
+      }
+
+      function switchTab(index) {
+        if (contentItems[index] === activeContent && !isAnimating) return;
+        isAnimating = true;
+        if (progressBarTween) progressBarTween.kill();
+        var outgoingContent = activeContent;
+        var outgoingVisual = activeVisual;
+        var outgoingBar = outgoingContent && outgoingContent.querySelector('[data-tabs="item-progress"]');
+        var incomingContent = contentItems[index];
+        var incomingVisual = visualItems[index] || visualItems[0];
+        var incomingBar = incomingContent.querySelector('[data-tabs="item-progress"]');
+        if (outgoingContent) outgoingContent.classList.remove("active");
+        if (outgoingVisual) outgoingVisual.classList.remove("active");
+        incomingContent.classList.add("active");
+        if (incomingVisual) incomingVisual.classList.add("active");
+        syncSide(incomingContent);
+
+        if (reduced()) {
+          activeContent = incomingContent;
+          activeVisual = incomingVisual;
+          isAnimating = false;
+          return;
+        }
+
+        var tl = gsap.timeline({
+          defaults: { duration: 0.65, ease: "power3" },
+          onComplete: function () {
+            activeContent = incomingContent;
+            activeVisual = incomingVisual;
+            isAnimating = false;
+            if (autoplay) startProgressBar(index);
+          }
+        });
+        if (outgoingContent) {
+          tl.set(outgoingBar, { transformOrigin: "right center" })
+            .to(outgoingBar, { scaleX: 0, duration: 0.3 }, 0);
+          if (outgoingVisual && outgoingVisual !== incomingVisual) {
+            tl.to(outgoingVisual, { autoAlpha: 0 }, 0);
+          }
+        }
+        if (incomingVisual) {
+          tl.fromTo(incomingVisual, { autoAlpha: 0.4 }, { autoAlpha: 1 }, 0.15);
+        }
+        if (incomingBar) tl.set(incomingBar, { scaleX: 0, transformOrigin: "left center" }, 0);
+      }
+
+      switchTab(0);
+      contentItems.forEach(function (item, i) {
+        item.addEventListener("click", function (event) {
+          event.preventDefault();
+          switchTab(i);
+        });
+      });
+    });
+  }
+
+  function initDepthTiles() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    if (window.CustomEase) {
+      gsap.registerPlugin(CustomEase, ScrollTrigger);
+      CustomEase.create("depth", "M0,0 C0.6,0 0,1 1,1");
+    } else {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+    document.querySelectorAll("[data-depth-tiles-init]").forEach(function (container) {
+      var lists = container.querySelectorAll("[data-depth-tiles-list]");
+      var list = lists[lists.length - 1];
+      var tiles = list ? list.querySelectorAll(".depth-tiles__item") : [];
+      if (!tiles.length) tiles = list ? list.querySelectorAll("[data-depth-tiles-item]") : [];
+      if (!tiles.length) {
+        tiles = container.querySelectorAll(".w-dyn-item");
+        tiles.forEach(function (tile) { tile.setAttribute("data-depth-tiles-item", ""); });
+      }
+      if (list) {
+        var rank = { Materials: 1, Finishes: 2, Standards: 3 };
+        var items = Array.prototype.slice.call(list.querySelectorAll(".w-dyn-item"));
+        var parent = items[0] && items[0].parentNode;
+        if (parent && items.length > 1) {
+          items.sort(function (a, b) {
+            var aTitle = ((a.querySelector(".depth-card__title") || {}).textContent || "").trim();
+            var bTitle = ((b.querySelector(".depth-card__title") || {}).textContent || "").trim();
+            return (rank[aTitle] || 99) - (rank[bTitle] || 99);
+          });
+          items.forEach(function (item) { parent.appendChild(item); });
+          tiles = list.querySelectorAll(".depth-tiles__item");
+          if (!tiles.length) tiles = list.querySelectorAll("[data-depth-tiles-item]");
+        }
+      }
+      var tileCount = tiles.length;
+      if (tileCount < 2 || !list) return;
+      var xMultiplier = 0.65;
+      var sideInset = 24;
+      var backScale = 0.5;
+      var backOpacity = 1;
+      var backDarkness = 1;
+      var sideRotateY = 5;
+      var perspective = 75;
+      var moveDuration = 1.5;
+      var startDelay = 0.5;
+      var pauseDuration = 0.125;
+      var state = { progress: 0 };
+      var isActive = false;
+      var isHovering = false;
+      var hasStarted = false;
+      var stepTimeline;
+      var delayedCall;
+      var startDelayedCall;
+      var activeTileIndex = -1;
+
+      gsap.set(list, { perspective: perspective + "em" });
+      gsap.set(tiles, { transformStyle: "preserve-3d", transformPerspective: perspective * 16 });
+
+      function getRelativeIndex(index) {
+        var relative = index - state.progress;
+        relative = ((relative + tileCount / 2) % tileCount + tileCount) % tileCount - tileCount / 2;
+        return gsap.utils.clamp(-2, 2, relative);
+      }
+
+      function getActiveIndex() {
+        return ((Math.round(state.progress) % tileCount) + tileCount) % tileCount;
+      }
+
+      function updateTileStatus() {
+        var currentActiveIndex = getActiveIndex();
+        if (currentActiveIndex === activeTileIndex) return;
+        activeTileIndex = currentActiveIndex;
+        tiles.forEach(function (tile, index) {
+          tile.setAttribute("data-depth-tiles-item-status", index === activeTileIndex ? "active" : "not-active");
+        });
+      }
+
+      function renderDepth() {
+        var card = tiles[0].querySelector(".depth-card") || tiles[0];
+        var tileWidth = card.offsetWidth || tiles[0].offsetWidth;
+        var radiusX = Math.max(tileWidth * xMultiplier, tileWidth * 1.05);
+        var fitWidth = Math.min(container.clientWidth || window.innerWidth, window.innerWidth);
+        var maxRadius = Math.max(0, (fitWidth - tileWidth) / 2 - sideInset);
+        if (window.innerWidth > 767 && maxRadius) radiusX = Math.min(radiusX, maxRadius);
+        updateTileStatus();
+        tiles.forEach(function (tile, index) {
+          var relative = getRelativeIndex(index);
+          var angle = (relative / 2) * Math.PI;
+          var orbitX = Math.sin(angle) * radiusX;
+          var orbitDepth = (Math.cos(angle) + 1) / 2;
+          gsap.set(tile, {
+            x: relative <= -2 || relative >= 2 ? 0 : orbitX,
+            scale: gsap.utils.interpolate(backScale, 1, orbitDepth),
+            opacity: gsap.utils.interpolate(backOpacity, 1, orbitDepth),
+            rotateY: Math.sin(angle) * -sideRotateY,
+            filter: "brightness(" + gsap.utils.interpolate(backDarkness, 1, orbitDepth) + ")",
+            zIndex: Math.round(gsap.utils.interpolate(1, 1000, orbitDepth))
+          });
+        });
+      }
+
+      function goToNextTile() {
+        if (!isActive || isHovering || reduced()) return;
+        stepTimeline = gsap.timeline({
+          paused: true,
+          onComplete: function () {
+            if (isActive && !isHovering) delayedCall = gsap.delayedCall(pauseDuration, goToNextTile);
+          }
+        });
+        stepTimeline.to(state, {
+          progress: state.progress + 1,
+          duration: moveDuration,
+          ease: window.CustomEase ? "depth" : "power2.inOut",
+          onUpdate: renderDepth
+        });
+        stepTimeline.play();
+      }
+
+      function pauseDepth() {
+        isActive = false;
+        if (stepTimeline) stepTimeline.pause();
+        if (delayedCall) delayedCall.pause();
+        if (startDelayedCall) startDelayedCall.pause();
+      }
+
+      function playDepth() {
+        isActive = true;
+        if (isHovering || reduced()) return;
+        if (!hasStarted) {
+          hasStarted = true;
+          startDelayedCall = gsap.delayedCall(startDelay, goToNextTile);
+          return;
+        }
+        if (stepTimeline && stepTimeline.progress() < 1) stepTimeline.play();
+        else goToNextTile();
+      }
+
+      list.addEventListener("pointerover", function (event) {
+        if (!event.target.closest("[data-depth-tiles-item]")) return;
+        isHovering = true;
+        if (delayedCall) delayedCall.pause();
+        if (startDelayedCall) startDelayedCall.pause();
+      });
+      list.addEventListener("pointerleave", function () {
+        isHovering = false;
+        if (!isActive) return;
+        if (!hasStarted) playDepth();
+        else if (stepTimeline && stepTimeline.progress() < 1) stepTimeline.play();
+        else goToNextTile();
+      });
+
+      renderDepth();
+      if (reduced()) return;
+      ScrollTrigger.create({
+        trigger: container,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: function (self) { self.isActive ? playDepth() : pauseDepth(); }
+      });
+    });
+  }
+
+  function initSectorLines() {
+    var rows = document.querySelectorAll("[data-sector-row]");
+    if (!rows.length) return;
+    if (reduced() || !window.gsap || !window.ScrollTrigger) {
+      rows.forEach(function (row) {
+        var line = row.querySelector(".sector-line");
+        if (line) line.style.transform = "scaleX(1)";
+      });
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+    rows.forEach(function (row, index) {
+      var line = row.querySelector(".sector-line");
+      if (!line) return;
+      gsap.set(line, { scaleX: 0, transformOrigin: "left center" });
+      gsap.to(line, {
+        scaleX: 1,
+        duration: 0.8,
+        delay: index * 0.12,
+        ease: "power2.out",
+        scrollTrigger: { trigger: row, start: "top 88%", once: true }
+      });
+    });
+  }
+
+  function initAccordionCSS() {
+    document.querySelectorAll("[data-accordion-css-init]").forEach(function (accordion) {
+      var closeSiblings = accordion.getAttribute("data-accordion-close-siblings") === "true";
+      accordion.addEventListener("click", function (event) {
+        var toggle = event.target.closest("[data-accordion-toggle]");
+        if (!toggle) return;
+        var singleAccordion = toggle.closest("[data-accordion-status]");
+        if (!singleAccordion) return;
+        var isActive = singleAccordion.getAttribute("data-accordion-status") === "active";
+        singleAccordion.setAttribute("data-accordion-status", isActive ? "not-active" : "active");
+        toggle.setAttribute("aria-expanded", isActive ? "false" : "true");
+        if (closeSiblings && !isActive) {
+          accordion.querySelectorAll('[data-accordion-status="active"]').forEach(function (sibling) {
+            if (sibling !== singleAccordion) {
+              sibling.setAttribute("data-accordion-status", "not-active");
+              var other = sibling.querySelector("[data-accordion-toggle]");
+              if (other) other.setAttribute("aria-expanded", "false");
+            }
+          });
+        }
+      });
+    });
+  }
+
+  function initFormFields() {
+    var placeholders = {
+      "enquire-name": "Your name",
+      "enquire-email": "Your email",
+      "enquire-phone": "Your phone number",
+      "enquire-postcode": "Postcode",
+      "enquire-message": "Hello Kiln,"
+    };
+    Object.keys(placeholders).forEach(function (id) {
+      var field = document.getElementById(id);
+      if (field && !field.getAttribute("placeholder")) field.setAttribute("placeholder", placeholders[id]);
+    });
+
+    function fillSelect(id, options) {
+      var select = document.getElementById(id);
+      if (!select || select.options.length > 1) return;
+      select.innerHTML = "";
+      options.forEach(function (label) {
+        var option = document.createElement("option");
+        option.value = label === "Select option" ? "" : label;
+        option.textContent = label;
+        select.appendChild(option);
+      });
+    }
+
+    fillSelect("enquire-type", ["Select option", "Gates", "Balustrading", "Pergola or canopy", "Stairs", "Other"]);
+    fillSelect("enquire-role", ["Select option", "Homeowner", "Developer", "Builder", "Architect", "Designer"]);
+
+    var file = document.getElementById("enquire-file");
+    var fileLabel = document.querySelector(".form-file-label");
+    if (file && fileLabel) {
+      fileLabel.addEventListener("click", function () { file.click(); });
+    }
+  }
+
+  function initAdvancedFormValidation() {
+    document.querySelectorAll("[data-form-validate]").forEach(function (formContainer) {
+      var startTime = Date.now();
+      var form = formContainer.querySelector("form");
+      if (!form) return;
+      var validateFields = form.querySelectorAll("[data-validate]");
+      var dataSubmit = form.querySelector("[data-submit]");
+      if (!dataSubmit) return;
+      var realSubmitInput = dataSubmit.querySelector('input[type="submit"], button[type="submit"]');
+
+      function isSpam() { return Date.now() - startTime < 5000; }
+
+      function isValid(fieldGroup) {
+        var radioCheckGroup = fieldGroup.querySelector("[data-radiocheck-group]");
+        if (radioCheckGroup) {
+          var inputs = radioCheckGroup.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+          if (!inputs.length) return false;
+          if (inputs[0].type === "radio") return radioCheckGroup.querySelectorAll("input:checked").length >= 1;
+          return inputs[0].checked;
+        }
+        var input = fieldGroup.querySelector("input, textarea, select");
+        if (!input) return false;
+        var value = (input.value || "").trim();
+        if (input.tagName.toLowerCase() === "select") return value !== "" && value !== "disabled";
+        if (input.type === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        if (input.hasAttribute("min") && value.length < parseInt(input.getAttribute("min"), 10)) return false;
+        if (!input.hasAttribute("min") && input.required && !value) return false;
+        return true;
+      }
+
+      function updateFieldStatus(fieldGroup) {
+        var input = fieldGroup.querySelector("input, textarea, select");
+        var radioCheckGroup = fieldGroup.querySelector("[data-radiocheck-group]");
+        var valid = isValid(fieldGroup);
+        var started = radioCheckGroup
+          ? Array.from(radioCheckGroup.querySelectorAll("input")).some(function (item) { return item.__validationStarted; })
+          : input && input.__validationStarted;
+        fieldGroup.classList.toggle("is--success", valid);
+        fieldGroup.classList.toggle("is--error", !valid && !!started);
+        fieldGroup.classList.toggle("is--filled", radioCheckGroup ? !!radioCheckGroup.querySelector("input:checked") : !!(input && input.value.trim()));
+      }
+
+      function validateAll() {
+        var allValid = true;
+        var firstInvalid = null;
+        validateFields.forEach(function (fieldGroup) {
+          var input = fieldGroup.querySelector("input, textarea, select");
+          var group = fieldGroup.querySelector("[data-radiocheck-group]");
+          if (input) input.__validationStarted = true;
+          if (group) group.querySelectorAll("input").forEach(function (item) { item.__validationStarted = true; });
+          updateFieldStatus(fieldGroup);
+          if (!isValid(fieldGroup)) {
+            allValid = false;
+            if (!firstInvalid) firstInvalid = input || (group && group.querySelector("input"));
+          }
+        });
+        if (!allValid && firstInvalid) firstInvalid.focus();
+        return allValid;
+      }
+
+      validateFields.forEach(function (fieldGroup) {
+        var input = fieldGroup.querySelector("input, textarea, select");
+        var group = fieldGroup.querySelector("[data-radiocheck-group]");
+        if (group) {
+          group.querySelectorAll("input").forEach(function (item) {
+            item.__validationStarted = false;
+            item.addEventListener("change", function () { item.__validationStarted = true; updateFieldStatus(fieldGroup); });
+            item.addEventListener("blur", function () { item.__validationStarted = true; updateFieldStatus(fieldGroup); });
+          });
+        } else if (input) {
+          input.__validationStarted = false;
+          input.addEventListener(input.tagName.toLowerCase() === "select" ? "change" : "input", function () {
+            if (isValid(fieldGroup)) input.__validationStarted = true;
+            if (input.__validationStarted) updateFieldStatus(fieldGroup);
+          });
+          input.addEventListener("blur", function () { input.__validationStarted = true; updateFieldStatus(fieldGroup); });
+        }
+      });
+
+      function submitIfValid(event) {
+        if (event) event.preventDefault();
+        if (!validateAll()) return;
+        if (isSpam()) {
+          window.alert("Form submitted too quickly. Please try again.");
+          return;
+        }
+        if (realSubmitInput && form.requestSubmit) form.requestSubmit(realSubmitInput);
+        else form.submit();
+      }
+
+      dataSubmit.addEventListener("click", submitIfValid);
+      form.addEventListener("submit", submitIfValid);
+    });
+  }
+
+  function initFormEntrance() {
+    var section = document.querySelector("#enquire");
+    if (!section || reduced() || !window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
+    var copyBits = section.querySelectorAll(".enquire-copy [data-form-entrance-item]");
+    var card = section.querySelector(".enquire-form-wrap");
+    gsap.set(copyBits, { autoAlpha: 0, y: 25 });
+    if (card) gsap.set(card, { clipPath: "inset(0 0 100% 0)" });
+    var tl = gsap.timeline({
+      scrollTrigger: { trigger: section, start: "top 82%", once: true }
+    });
+    tl.to(copyBits, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 1,
+      stagger: 0.25,
+      ease: "power1.out"
+    }, 0);
+    if (card) {
+      tl.to(card, {
+        clipPath: "inset(0 0 0% 0)",
+        duration: 1.5,
+        ease: "power3.inOut"
+      }, 0);
+    }
+  }
+
+  function initCtaParallax() {
+    var banner = document.querySelector("[data-cta-parallax]");
+    if (!banner || reduced() || !window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
+    var image = banner.querySelector("[data-cta-image]");
+    var copy = banner.querySelector("[data-cta-copy]");
+    if (image) {
+      gsap.fromTo(image, { yPercent: -10 }, {
+        yPercent: 10,
+        ease: "none",
+        scrollTrigger: { trigger: banner, start: "top bottom", end: "bottom top", scrub: true }
+      });
+    }
+    if (copy) {
+      gsap.fromTo(copy, { y: 25, autoAlpha: 0.35 }, {
+        y: -18,
+        autoAlpha: 1,
+        ease: "none",
+        scrollTrigger: { trigger: banner, start: "top bottom", end: "bottom top", scrub: true }
+      });
+    }
+  }
+
+  function initFooterParallax() {
+    if (!window.gsap || !window.ScrollTrigger || reduced()) return;
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll("[data-footer-parallax]").forEach(function (el) {
+      var inner = el.querySelector("[data-footer-parallax-inner]");
+      if (!inner) return;
+      gsap.fromTo(inner, { yPercent: -25 }, {
+        yPercent: 0,
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top bottom", end: "top top", scrub: true }
+      });
+    });
+  }
+
+  function initNavToggle() {
+    var bar = document.querySelector(".nav-bar");
+    var links = document.querySelector(".nav-links");
+    var toggle = document.querySelector(".nav-toggle");
+    if (!bar || !links || !toggle) return;
+    function setOpen(open) {
+      bar.classList.toggle("is-open", open);
+      links.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "Close" : "Menu";
+    }
+    toggle.addEventListener("click", function (event) {
+      event.preventDefault();
+      setOpen(!bar.classList.contains("is-open"));
+    });
+    links.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () { setOpen(false); });
+    });
+  }
+
+  function markSisterLinks() {
+    document.querySelectorAll(".what-we-do span, .what-we-do a").forEach(function (node) {
+      if ((node.textContent || "").trim() === "Metal Staircase Co.") node.classList.add("msc-link");
+    });
+  }
+
+  function startRest() {
+    markSisterLinks();
+    initNavToggle();
+    initFormFields();
+    initAccordionCSS();
+    initAdvancedFormValidation();
+    if (!window.gsap) initTabSystem();
+    whenGsap(function () {
+      var jobs = [];
+      if (!window.Observer) jobs.push(loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Observer.min.js"));
+      if (!window.CustomEase) jobs.push(loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/CustomEase.min.js"));
+      Promise.all(jobs).catch(function () {}).then(function () {
+        init3DCardsTornado();
+        initTabSystem();
+        initDepthTiles();
+        initSectorLines();
+        initFormEntrance();
+        initCtaParallax();
+        initFooterParallax();
+      });
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startRest);
+  else startRest();
+})();
