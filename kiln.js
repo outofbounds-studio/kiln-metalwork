@@ -2624,10 +2624,25 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-footer-parallax]").forEach(function (el) {
       var inner = el.querySelector("[data-footer-parallax-inner]");
       if (!inner) return;
-      gsap.fromTo(inner, { yPercent: -25 }, {
+      function startShift() {
+        var room = parseFloat(window.getComputedStyle(inner).paddingTop) || 0;
+        var height = inner.offsetHeight || 1;
+        return -Math.min(25, (room / height) * 100);
+      }
+      gsap.fromTo(inner, { yPercent: startShift }, {
         yPercent: 0,
         ease: "none",
-        scrollTrigger: { trigger: el, start: "clamp(top bottom)", end: "clamp(top top)", scrub: true }
+        scrollTrigger: {
+          trigger: el,
+          start: "clamp(top bottom)",
+          end: function () {
+            var header = document.querySelector(".site-header");
+            var headerBottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
+            return "clamp(top " + headerBottom + "px)";
+          },
+          scrub: true,
+          invalidateOnRefresh: true
+        }
       });
     });
   }
