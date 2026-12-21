@@ -2624,12 +2624,35 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-footer-parallax]").forEach(function (el) {
       var inner = el.querySelector("[data-footer-parallax-inner]");
       if (!inner) return;
-      function startShift() {
-        var room = parseFloat(window.getComputedStyle(inner).paddingTop) || 0;
-        var height = inner.offsetHeight || 1;
-        return -Math.min(25, (room / height) * 100);
+      var top = inner.querySelector(".footer-top");
+      var mid = inner.querySelector(".footer-mid");
+      var bottom = inner.querySelector(".footer-bottom");
+      var tagline = inner.querySelector(".footer-tagline");
+
+      function offsetWithinInner(node) {
+        var offset = 0;
+        var current = node;
+        while (current && current !== inner) {
+          offset += current.offsetTop;
+          current = current.offsetParent;
+        }
+        return offset;
       }
-      gsap.fromTo(inner, { yPercent: startShift }, {
+
+      function syncHolds() {
+        var shift = Math.abs((Number(gsap.getProperty(inner, "yPercent")) || 0) / 100 * (inner.offsetHeight || 0));
+        var room = tagline ? Math.max(0, offsetWithinInner(tagline) - 12) : 0;
+        var topShift = Math.min(shift, room);
+        if (top) gsap.set(top, { y: shift - topShift });
+        if (!mid) return;
+        var gap = offsetWithinInner(mid) - (offsetWithinInner(top) + top.offsetHeight);
+        var lowerShift = Math.min(shift, topShift + Math.max(0, gap - 16));
+        var lowerY = shift - lowerShift;
+        gsap.set(mid, { y: lowerY });
+        if (bottom) gsap.set(bottom, { y: lowerY });
+      }
+
+      gsap.fromTo(inner, { yPercent: -25 }, {
         yPercent: 0,
         ease: "none",
         scrollTrigger: {
@@ -2641,9 +2664,12 @@ document.addEventListener("DOMContentLoaded", () => {
             return "clamp(top " + headerBottom + "px)";
           },
           scrub: true,
-          invalidateOnRefresh: true
+          invalidateOnRefresh: true,
+          onUpdate: syncHolds,
+          onRefresh: syncHolds
         }
       });
+      syncHolds();
     });
   }
 
