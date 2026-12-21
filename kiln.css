@@ -307,6 +307,8 @@ html body .button-070 {
 
 .button-070__inner {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
   padding: var(--button-070-padding);
   z-index: 1;
@@ -574,6 +576,10 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
 .button-070__text,
 .what-we-do-link {
   display: inline-block;
+}
+
+.button-070__text {
+  white-space: nowrap;
 }
 
 /* 3D Cards Tornado by Osmo: https://www.osmo.supply/resource/3d-cards-tornado */
