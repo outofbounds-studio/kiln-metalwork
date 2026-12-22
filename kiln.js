@@ -2568,30 +2568,58 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function initFormEntrance() {
-    var section = document.querySelector("#enquire");
+  function playSectionEntrance(section, copyBits, card) {
     if (!section || reduced() || !window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
-    var copyBits = section.querySelectorAll(".enquire-copy [data-form-entrance-item]");
-    var card = section.querySelector(".enquire-form-wrap");
-    gsap.set(copyBits, { autoAlpha: 0, y: 25 });
+    if (copyBits && copyBits.length) gsap.set(copyBits, { autoAlpha: 0, y: 25 });
     if (card) gsap.set(card, { clipPath: "inset(0 0 100% 0)" });
     var tl = gsap.timeline({
       scrollTrigger: { trigger: section, start: "top 82%", once: true }
     });
-    tl.to(copyBits, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 1,
-      stagger: 0.25,
-      ease: "power1.out"
-    }, 0);
+    if (copyBits && copyBits.length) {
+      tl.to(copyBits, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 1,
+        stagger: 0.25,
+        ease: "power1.out"
+      }, 0);
+    }
     if (card) {
       tl.to(card, {
         clipPath: "inset(0 0 0% 0)",
         duration: 1.5,
         ease: "power3.inOut"
       }, 0);
+    }
+  }
+
+  function initFormEntrance() {
+    var section = document.querySelector("#enquire");
+    if (!section) return;
+    playSectionEntrance(
+      section,
+      section.querySelectorAll(".enquire-copy [data-form-entrance-item]"),
+      section.querySelector(".enquire-form-wrap")
+    );
+  }
+
+  function initSectionEntrance() {
+    var sectors = document.querySelector("#sectors");
+    if (sectors) {
+      playSectionEntrance(
+        sectors,
+        sectors.querySelectorAll(".sectors-heading, .sectors-lead"),
+        sectors.querySelector(".sectors-list")
+      );
+    }
+    var faqs = document.querySelector("#faqs");
+    if (faqs) {
+      playSectionEntrance(
+        faqs,
+        faqs.querySelectorAll(".faqs-heading"),
+        faqs.querySelector(".accordion-css")
+      );
     }
   }
 
@@ -2716,6 +2744,7 @@ document.addEventListener("DOMContentLoaded", () => {
         initDepthTiles();
         initSectorLines();
         initFormEntrance();
+        initSectionEntrance();
         initCtaParallax();
         initFooterParallax();
       });
