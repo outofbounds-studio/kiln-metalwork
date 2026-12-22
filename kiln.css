@@ -606,6 +606,13 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   transform-style: preserve-3d;
 }
 
+/* Keep the MSC spiral at its 1440 size so the capped section can centre. */
+@media screen and (min-width: 1440px) {
+  .msc .cards-tornado__list {
+    font-size: 10.8px;
+  }
+}
+
 .cards-tornado__item,
 .cards-tornado .w-dyn-item {
   transform-style: preserve-3d;
