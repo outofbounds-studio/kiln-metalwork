@@ -2727,7 +2727,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function disableImageDrag() {
+    document.querySelectorAll("img").forEach(function (image) {
+      image.setAttribute("draggable", "false");
+    });
+  }
+
   function startRest() {
+    disableImageDrag();
     markSisterLinks();
     initNavToggle();
     initFormFields();
@@ -2747,6 +2754,7 @@ document.addEventListener("DOMContentLoaded", () => {
         initSectionEntrance();
         initCtaParallax();
         initFooterParallax();
+        disableImageDrag();
       });
     });
   }

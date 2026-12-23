@@ -820,6 +820,57 @@ html:not(.wf-design-mode) [data-glass-carousel-item] [data-glass-carousel-conten
   opacity: 0;
 }
 
+/* ------------------------- Disable User Select by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/resource/disable-user-select
+   Tap and drag controls only. Copy, contact details, and form fields stay selectable. */
+.nav-link,
+.nav-toggle,
+.button-070,
+.what-we-do-link,
+.form-submit-btn,
+.form-file-label,
+.process-step,
+[data-accordion-toggle],
+[data-glass-carousel-canvas],
+.cards-tornado,
+.depth-tiles {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+.enquire-form-wrap,
+.footer-legal,
+.footer-col,
+.enquire-copy,
+a[href^="mailto:"],
+a[href^="tel:"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ------------------------- Disable User Drag (Images) by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/resource/disable-user-drag-images
+   The attribute is set in kiln.js. This covers images cloned after load. */
+img {
+  -webkit-user-drag: none;
+}
+
+/* ------------------------- Style Text Selection Color by Osmo [https://osmo.supply/] ----- */
+/* https://www.osmo.supply/resource/style-text-selection-color
+   Dark text on Kiln orange keeps orange labels readable on the highlight. */
+::selection {
+  background-color: #ff500b;
+  color: #0a0a0b;
+}
+
+::-moz-selection {
+  background-color: #ff500b;
+  color: #0a0a0b;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sector-line {
     transform: none;
